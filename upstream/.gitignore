@@ -1,0 +1,8 @@
+*.gds
+*.gds.gz
+*.oas
+*.csv
+.~lock.*
+*.png
+*.svg
+runs/

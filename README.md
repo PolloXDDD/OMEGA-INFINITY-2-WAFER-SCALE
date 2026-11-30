@@ -1,5 +1,20 @@
 # OMEGA INFINITY 2 — Wafer-scale
 
-Experimental wafer-scale floorplanning project. Not a foundry-qualified mask set or a demonstrated SAT solver.
+Experimental floorplanning scaffold for a single wafer-scale device, not a foundry-qualified chip or a demonstrated SAT solver.
 
-Upstream: [wafer-space/reticle-stitcher](https://github.com/wafer-space/reticle-stitcher), commit `80cd068ccd97175210394070fefeb0d94a15f1dc` (Apache-2.0).
+## Run
+
+```sh
+python wafer_floorplan.py
+python -m unittest -v
+```
+
+Outputs: `runs/wafer/floorplan.json` and `floorplan.svg`. Default: 300 mm wafer, 3 mm illustrative edge exclusion, 207 mm square, 56 rectangular exposure-field placeholders (8 × 7). Fields are geometric only; no electrical stitching or manufacturing layers are generated.
+
+## Upstream
+
+Source files from [wafer-space/reticle-stitcher](https://github.com/wafer-space/reticle-stitcher/tree/80cd068ccd97175210394070fefeb0d94a15f1dc), Apache-2.0, are preserved under `upstream/`. Large binary examples and document files are available from the upstream archive; they are not required to run the new floorplanner. Original GF180 scripts are unchanged and not applicable to advanced foundry processes. Upstream workflows are archived inside the subdirectory and are not active.
+
+## Status
+
+The geometry is parametrizable. Actual CMOS and BEOL layouts, foundry-specific stitching rules, PDK, DRC/LVS/PEX, and sign-off are not included. Do not submit these outputs as mask data. The intended architecture is an experimental analog/digital research concept; its computational claims remain unverified.
