@@ -70,3 +70,7 @@ See [low-metal alternative and rule subset](docs/GT2N_STAGE4.md). The original a
 ## Stage 5 connected wafer subgraph
 
 See [scope](docs/GT2N_STAGE5.md). Conditional physical replication of a connected subset of intermacro edges, not the complete diamond.
+
+## Stage 6 dense seam routing
+
+See [dense seam routing scope](docs/GT2N_STAGE6.md). Conditional deployment of additional distinct diamond edges on the unchanged stage-5 slab.
