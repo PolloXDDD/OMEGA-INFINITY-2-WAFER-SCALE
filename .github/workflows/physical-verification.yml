@@ -1,0 +1,97 @@
+name: Physical reference verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'physical_reference.py'
+      - 'omega_architecture.py'
+      - 'verification/**'
+      - '.github/workflows/physical-verification.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      image: hpretl/iic-osic-tools:latest
+      options: --user root
+    defaults:
+      run:
+        shell: bash
+    env:
+      PDK: ihp-sg13g2
+      PDK_ROOT: /foss/pdks
+    steps:
+      - uses: actions/checkout@v5
+      - name: Initialize EDA environment
+        run: |
+          set -eo pipefail
+          set -a
+          source /etc/profile.d/iic-osic-tools-setup.sh
+          set +a
+          {
+            echo "PATH=$PATH"
+            echo "PYTHONPATH=$PYTHONPATH"
+            echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH"
+            echo "LIBRARY_PATH=$LIBRARY_PATH"
+            echo "CPATH=$CPATH"
+            echo "SAK=$SAK"
+            echo "KLAYOUT_HOME=$KLAYOUT_HOME"
+            echo "KLAYOUT_PATH=$KLAYOUT_PATH"
+            echo "PDK=$PDK"
+            echo "PDKPATH=$PDKPATH"
+            echo "PDK_ROOT=$PDK_ROOT"
+            echo "STD_CELL_LIBRARY=$STD_CELL_LIBRARY"
+            echo "SPICE_USERINIT_DIR=$SPICE_USERINIT_DIR"
+          } >> "$GITHUB_ENV"
+          mkdir -p runs/verification
+          {
+            echo "PDKPATH=$PDKPATH"
+            python3 --version
+            klayout -v
+            command -v sak-pex.sh || true
+            git -C "$PDKPATH" rev-parse HEAD || true
+          } 2>&1 | tee runs/verification/environment.log
+      - name: Unit tests
+        run: python3 -m unittest -v
+      - name: Generate GDS, OASIS and schematic CDL
+        id: build
+        run: |
+          set -eo pipefail
+          python3 -m verification.build_reference --pdk "$PDKPATH" --out runs/verification 2>&1 | tee runs/verification/build.log
+      - name: IHP DRC
+        if: always() && steps.build.outcome == 'success'
+        run: |
+          set -eo pipefail
+          out="$PWD/runs/verification"
+          mkdir -p "$out/drc"
+          python3 "$PDKPATH/libs.tech/klayout/tech/drc/run_drc.py" --path="$out/OMEGA2_REFERENCE_NOT_SIGNOFF.gds" --topcell=OMEGA2_REFERENCE_NOT_SIGNOFF --run_dir="$out/drc" 2>&1 | tee "$out/drc.log"
+          python3 verification/check_drc.py "$out/drc" | tee "$out/drc_markers.log"
+      - name: IHP LVS
+        if: always() && steps.build.outcome == 'success'
+        run: |
+          set -eo pipefail
+          out="$PWD/runs/verification"
+          mkdir -p "$out/lvs"
+          python3 "$PDKPATH/libs.tech/klayout/tech/lvs/run_lvs.py" --layout="$out/OMEGA2_REFERENCE_NOT_SIGNOFF.gds" --netlist="$out/OMEGA2_REFERENCE_NOT_SIGNOFF.cdl" --topcell=OMEGA2_REFERENCE_NOT_SIGNOFF --run_dir="$out/lvs" 2>&1 | tee "$out/lvs.log"
+          grep -Eiq 'Congratulations! Netlists match|Comparison mode: PASS' "$out/lvs.log"
+      - name: Magic RC extraction
+        if: always() && steps.build.outcome == 'success'
+        run: |
+          set -eo pipefail
+          out="$PWD/runs/verification"
+          mkdir -p "$out/pex"
+          sak-pex.sh -d -m 3 -n OMEGA2_REFERENCE_NOT_SIGNOFF_pex -w "$out/pex" "$out/OMEGA2_REFERENCE_NOT_SIGNOFF.gds" 2>&1 | tee "$out/pex.log"
+          find "$out/pex" -name '*.spice' -size +0c -print | grep .
+      - name: Upload verification artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: omega-physical-verification
+          path: runs/verification/
+          if-no-files-found: warn
+          retention-days: 14
