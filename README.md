@@ -78,3 +78,7 @@ See [dense seam routing scope](docs/GT2N_STAGE6.md). Conditional deployment of a
 ## Completion reference and exact branch ledger
 
 See [scope](docs/COMPLETION_REFERENCE.md). Nominal resistance budget and independent bounded Boolean SAT RTL; not a finished wafer netlist or signoff.
+
+## Stage 7 adaptive low-metal expansion
+
+See [stage 7](docs/GT2N_STAGE7.md). Candidate groups are tested jointly, with greedy fallback and a final independent DRC subset gate. The production design remains incomplete.
