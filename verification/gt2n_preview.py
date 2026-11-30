@@ -7,7 +7,7 @@ import klayout.db as db
 from layout_3d import PAGE
 
 # Display order and schematic heights in um, NOT calibrated layer thicknesses.
-ORDER=[(1,"NWELL"),(2,"ACT"),(3,"GATE"),(4,"DUMMY"),(5,"GCUT"),
+ORDER=[(960,"BM3"),(950,"BV2"),(940,"BM2"),(930,"BV1"),(920,"BM1"),(910,"BV0"),(1,"NWELL"),(2,"ACT"),(3,"GATE"),(4,"DUMMY"),(5,"GCUT"),
        (6,"NSEL"),(7,"PSEL"),(8,"BPR"),(9,"VBPR"),(10,"SDCON"),
        (11,"VSD"),(12,"VG"),(20,"M0"),(22,"V0"),(25,"M1"),(27,"V1"),
        (30,"M2"),(32,"V2"),(35,"M3"),(37,"V3"),(40,"M4")]
@@ -19,7 +19,7 @@ PALETTE=["#70808d","#93c987","#e18aa2","#929fb2","#b08cc7","#e6b777",
 
 def render(path,out):
     l=db.Layout();l.read(str(path));top=l.top_cell()
-    if top.name!="OMEGA2_GT2N_PREVIEW_6X6":
+    if top.name not in ("OMEGA2_GT2N_PREVIEW_6X6","OMEGA2_GT2N_DIAMOND_REFERENCE"):
         raise ValueError("Only bounded preview supported")
     top.flatten(True)
     layers=[]
@@ -37,7 +37,7 @@ def render(path,out):
                 continue
             polygons.append([[p.x*l.dbu,-p.y*l.dbu] for p in poly.each_point_hull()])
         if polygons:
-            layers.append(dict(name=name,z0=i*.012,z1=i*.012+.008,color=PALETTE[i],polys=polygons))
+            layers.append(dict(name=name,z0=i*.012,z1=i*.012+.008,color=PALETTE[i%len(PALETTE)],polys=polygons))
     pts=[p for layer in layers for poly in layer["polys"] for p in poly]
     if not pts:
         raise ValueError("No GT2N preview shapes")

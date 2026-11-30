@@ -42,3 +42,7 @@ See [scope and instructions](docs/IHP_WAFER_PLACEMENT.md). The **IHP full wafer 
 ## GT2N 2 nm full-wafer placement
 
 The advanced-node experiment uses the pinned GT2N predictive PDK. Run **GT2N full wafer CMOS placement** in Actions; see [scope and instructions](docs/GT2N_WAFER.md). Actual standard-cell placement only; no routed circuit or fabrication sign-off.
+
+## GT2N diamond routing reference
+
+See [bounded routed reference](docs/GT2N_DIAMOND_REFERENCE.md); run **GT2N routed diamond reference** in Actions.
