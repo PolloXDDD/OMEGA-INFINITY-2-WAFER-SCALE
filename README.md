@@ -66,3 +66,7 @@ See [bounded A-star routing experiment](docs/GT2N_STAGE3.md). No full-wafer rout
 ## Stage 4 local routing DRC gate
 
 See [low-metal alternative and rule subset](docs/GT2N_STAGE4.md). The original architecture remains available; local wafer deployment is conditional, full routing/signoff is not claimed.
+
+## Stage 5 connected wafer subgraph
+
+See [scope](docs/GT2N_STAGE5.md). Conditional physical replication of a connected subset of intermacro edges, not the complete diamond.

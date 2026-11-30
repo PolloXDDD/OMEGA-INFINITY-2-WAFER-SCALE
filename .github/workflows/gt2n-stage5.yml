@@ -1,0 +1,39 @@
+name: GT2N stage 5 connected wafer subgraph
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'gt2n_connected_wafer.py'
+      - '.github/workflows/gt2n-stage5.yml'
+permissions:
+  contents: read
+jobs:
+  route:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install klayout
+      - name: Fetch pinned GT2N
+        run: |
+          git init pdk/GT2N
+          git -C pdk/GT2N fetch --depth=1 https://github.com/azadnaeemi/GT2N.git 5bc689fd70e4f2d7abf3952e17f308072bc2b0f6
+          git -C pdk/GT2N checkout --detach FETCH_HEAD
+      - name: Generate seam coupon and verify
+        run: |
+          set -eo pipefail
+          mkdir -p runs/stage5
+          cp pdk/GT2N/LICENSE runs/stage5/GT2N-LICENSE.txt
+          python gt2n_connected_wafer.py --pdk pdk/GT2N --out runs/stage5 2>&1 | tee runs/stage5/build.log
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: omega-gt2n-stage5
+          path: runs/stage5/
+          if-no-files-found: warn
+      - name: Enforce coupon geometry gate
+        run: python -c 'import json,sys; p=json.load(open("runs/stage5/stage5-audit.json")); sys.exit(0 if p["deployment_allowed"] else 1)'
