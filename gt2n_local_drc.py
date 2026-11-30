@@ -102,6 +102,9 @@ def build(pdk,cols,rows,source=None):
     arr(top,contact,q(84)+p,oy+h,cols//2,rows//2,2*p,2*h)
     # Rail pads overhang by 24 nm at the two outside boundaries.
     # Use actual extent rather than pretend an exact 201.6 x 180 mm bbox.
+    for unused in list(l.top_cells()):
+        if unused.cell_index()!=top.cell_index():
+            l.delete_cell(unused.cell_index())
     return l,top
 
 def rectangles(region):
