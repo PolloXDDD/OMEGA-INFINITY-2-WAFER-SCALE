@@ -62,3 +62,7 @@ See [scope and verification](docs/GT2N_STAGE2.md). Alternate mirrored placement,
 ## Stage 3 multilayer maze routing
 
 See [bounded A-star routing experiment](docs/GT2N_STAGE3.md). No full-wafer routing or signoff claim.
+
+## Stage 4 local routing DRC gate
+
+See [low-metal alternative and rule subset](docs/GT2N_STAGE4.md). The original architecture remains available; local wafer deployment is conditional, full routing/signoff is not claimed.

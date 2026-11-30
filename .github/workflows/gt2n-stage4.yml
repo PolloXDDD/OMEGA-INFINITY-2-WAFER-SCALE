@@ -1,0 +1,45 @@
+name: GT2N stage 4 DRC subset and local routing gate
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'gt2n_local_drc.py'
+      - '.github/workflows/gt2n-stage4.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install klayout
+      - name: Fetch pinned GT2N
+        run: |
+          git init pdk/GT2N
+          git -C pdk/GT2N fetch --depth=1 https://github.com/azadnaeemi/GT2N.git 5bc689fd70e4f2d7abf3952e17f308072bc2b0f6
+          git -C pdk/GT2N checkout --detach FETCH_HEAD
+      - name: Build coupon and gate hierarchical local routes
+        run: |
+          set -eo pipefail
+          mkdir -p runs/stage4
+          cp pdk/GT2N/LICENSE runs/stage4/GT2N-LICENSE.txt
+          python gt2n_local_drc.py --pdk pdk/GT2N --out runs/stage4 2>&1 | tee runs/stage4/build.log
+      - name: Record actual DRC subset result
+        run: |
+          echo '## GT2N independent rule subset, not ICV signoff' >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~json' >> "$GITHUB_STEP_SUMMARY"
+          cat runs/stage4/stage4-audit.json >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: omega-gt2n-stage4-drc
+          path: runs/stage4/
+          if-no-files-found: warn
+      - name: Enforce local geometry gate
+        run: python -c 'import json,sys; p=json.load(open("runs/stage4/stage4-audit.json")); sys.exit(0 if p["local_deployment_allowed"] else 1)'
