@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "wafer_geometry": {
+    "repo": "https://github.com/azadnaeemi/GT2N.git",
+    "commit": "5bc689fd70e4f2d7abf3952e17f308072bc2b0f6",
+    "pdk_type": "predictive research",
+    "artifact_run": 46496421360,
+    "artifact_name": "omega-gt2n-stage7"
+  },
+  "digital_pnr": {
+    "repo": "https://github.com/BekiryY/all_free_pdks.git",
+    "commit": "23fda32cd909100b6684f6d2c246873ea10bfa06",
+    "gt2n_commit": "fe179cb2aa424f93a2199a78bbbbed26c738f79c",
+    "orfs_commit": "75ac7bc7036bd0f42f5ebcbe010bc6479937c8c1",
+    "librelane": "3.0.6"
+  },
+  "fabricable_reference": {
+    "pdk": "ihp-sg13g2",
+    "run": 46497266865,
+    "scope": "2x2 TT reference only"
+  },
+  "field_plan": {
+    "max_width_um": 26000,
+    "max_height_um": 33000,
+    "macro_columns": 5000,
+    "macro_rows": 10500
+  },
+  "production_foundry": null
+}

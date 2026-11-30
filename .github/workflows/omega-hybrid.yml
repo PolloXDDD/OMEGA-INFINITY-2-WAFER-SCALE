@@ -1,0 +1,55 @@
+name: OMEGA open hybrid kit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'hybrid/**'
+      - '.github/workflows/omega-hybrid.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  wafer-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install klayout
+      - uses: actions/download-artifact@v4
+        with:
+          name: omega-gt2n-stage7
+          run-id: 46496421360
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: runs/hybrid-stage7
+      - run: PYTHONPATH=. python hybrid/field_plan.py --artifact runs/hybrid-stage7 --out runs/hybrid-fields
+      - uses: actions/upload-artifact@v6
+        with:
+          name: omega-hybrid-field-plan
+          path: runs/hybrid-fields/
+  digital-gt2n:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - uses: cachix/install-nix-action@v31
+      - uses: cachix/cachix-action@v16
+        with:
+          name: fossi-foundation
+      - name: Run pinned open digital flow
+        run: |
+          set -eo pipefail
+          mkdir -p runs/hybrid-digital
+          nix develop github:librelane/librelane/3.0.6 --command bash hybrid/run_digital.sh "$PWD/runs/hybrid-digital" 2>&1 | tee runs/hybrid-digital/flow.log
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: omega-hybrid-digital
+          path: |
+            runs/hybrid-digital/flow.log
+            runs/hybrid-digital/config/
+            runs/hybrid-digital/*.gds
+          if-no-files-found: warn
