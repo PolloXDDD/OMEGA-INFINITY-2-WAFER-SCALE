@@ -46,3 +46,7 @@ The advanced-node experiment uses the pinned GT2N predictive PDK. Run **GT2N ful
 ## GT2N diamond routing reference
 
 See [bounded routed reference](docs/GT2N_DIAMOND_REFERENCE.md); run **GT2N routed diamond reference** in Actions.
+
+## Alternative low-congestion diamond slab
+
+See [experimental slab projection](docs/DIAMOND_SLAB.md). The original graph remains unchanged; this separate option changes the graph aspect ratio while retaining a trillion vertices. No full physical routing claim.
