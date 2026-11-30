@@ -22,3 +22,7 @@ The geometry is parametrizable. Actual CMOS and BEOL layouts, foundry-specific s
 ## CMOS / BEOL architecture
 
 See [architecture specification](docs/ARCHITECTURE.md). Run `python omega_architecture.py` to generate the symbolic target and a small explicit graph with CMOS input attachments and a conceptual SVG. This adds connectivity intent, not process-qualified physical routing.
+
+## Physical reference (IHP SG13G2)
+
+See [physical reference](docs/PHYSICAL_REFERENCE.md). `python physical_reference.py` generates sample placement, metal rectangles and vias. The optional OASIS exporter requires KLayout and the actual PDK standard-cell GDS; it is not validated for fabrication.
