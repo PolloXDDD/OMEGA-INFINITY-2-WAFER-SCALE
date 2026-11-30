@@ -30,3 +30,7 @@ See [physical reference](docs/PHYSICAL_REFERENCE.md). `python physical_reference
 ## Full wafer architectural explorer
 
 Open [wafer-explorer.html](wafer-explorer.html) locally; see [limitations](docs/WAFER_EXPLORER.md). This is a symbolic position map, not mask data.
+
+## Abstract full wafer OASIS
+
+Run the **Full wafer OASIS architecture** workflow. See [scope and layer definitions](docs/WAFER_OASIS.md). This is an architectural marker database, not production mask data.
