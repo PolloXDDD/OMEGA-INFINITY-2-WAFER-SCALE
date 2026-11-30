@@ -26,3 +26,7 @@ See [architecture specification](docs/ARCHITECTURE.md). Run `python omega_archit
 ## Physical reference (IHP SG13G2)
 
 See [physical reference](docs/PHYSICAL_REFERENCE.md). `python physical_reference.py` generates sample placement, metal rectangles and vias. The optional OASIS exporter requires KLayout and the actual PDK standard-cell GDS; it is not validated for fabrication.
+
+## Full wafer architectural explorer
+
+Open [wafer-explorer.html](wafer-explorer.html) locally; see [limitations](docs/WAFER_EXPLORER.md). This is a symbolic position map, not mask data.
