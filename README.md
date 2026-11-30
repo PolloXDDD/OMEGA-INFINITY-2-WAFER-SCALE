@@ -58,3 +58,7 @@ See [physical track hierarchy and limitations](docs/GT2N_GLOBAL_METAL_STAGE1.md)
 ## Stage 2 power / terminal access experiment
 
 See [scope and verification](docs/GT2N_STAGE2.md). Alternate mirrored placement, hierarchical backside supply, and bounded frontside access search. Not sign-off.
+
+## Stage 3 multilayer maze routing
+
+See [bounded A-star routing experiment](docs/GT2N_STAGE3.md). No full-wafer routing or signoff claim.
