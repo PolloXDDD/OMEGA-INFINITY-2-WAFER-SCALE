@@ -16,13 +16,13 @@ TOP="OMEGA2_GT2N_DENSE_SUBGRAPH_NOT_SIGNOFF"
 M=20
 EXTRA_H=[]
 for row in range(0,20,2):
-    EXTRA_H.append((row,3,-48,None))
-    if row!=2:EXTRA_H.append((row,6,48,None))
+    EXTRA_H.append((row,3,-47,None))
+    if row!=2:EXTRA_H.append((row,6,47,None))
 for row in range(3,20,2):
-    EXTRA_H.extend(((row,2,-48,0),(row,2,48,1),(row,6,0,0)))
+    EXTRA_H.extend(((row,2,-47,0),(row,2,47,1),(row,6,0,0)))
 EXTRA_V=[(1,1,0,5,0),(1,19,1,5,0)]
 for phase,cols in [(0,(2,4,6,8)),(1,(10,12,14,16))]:
-    EXTRA_V.extend((2,c,phase,7,48) for c in cols)
+    EXTRA_V.extend((2,c,phase,7,47) for c in cols)
 METALS=tuple(f"M{i}" for i in range(1,8))
 CUTS=tuple(f"V{i}" for i in range(1,7))
 NAMES=METALS+CUTS
