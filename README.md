@@ -50,3 +50,7 @@ See [bounded routed reference](docs/GT2N_DIAMOND_REFERENCE.md); run **GT2N route
 ## Alternative low-congestion diamond slab
 
 See [experimental slab projection](docs/DIAMOND_SLAB.md). The original graph remains unchanged; this separate option changes the graph aspect ratio while retaining a trillion vertices. No full physical routing claim.
+
+## Physical global metal stage 1
+
+See [physical track hierarchy and limitations](docs/GT2N_GLOBAL_METAL_STAGE1.md). Runs the real GT2N metal geometry experiment for the slab, with open interblock terminals.

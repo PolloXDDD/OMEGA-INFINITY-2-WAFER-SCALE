@@ -7,7 +7,7 @@ def crop(path,out,col,row,size):
     if not 1<=size<=64 or not 0<=col<=1000000-size or not 0<=row<=1000000-size:
         raise ValueError("Window must be inside wafer; maximum 64x64 sites")
     l=db.Layout();l.read(str(path));top=l.top_cell()
-    if top.name!="OMEGA2_GT2N_PLACEMENT_NOT_SIGNOFF":
+    if top.name not in ("OMEGA2_GT2N_PLACEMENT_NOT_SIGNOFF","OMEGA2_GT2N_STAGE1_GLOBAL_METAL"):
         raise ValueError("Unexpected wafer database")
     p=round(.207/l.dbu)
     box=db.Box(col*p,row*p,(col+size)*p,(row+size)*p)

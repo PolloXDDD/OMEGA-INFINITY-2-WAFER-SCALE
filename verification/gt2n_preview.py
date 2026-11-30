@@ -10,7 +10,7 @@ from layout_3d import PAGE
 ORDER=[(960,"BM3"),(950,"BV2"),(940,"BM2"),(930,"BV1"),(920,"BM1"),(910,"BV0"),(1,"NWELL"),(2,"ACT"),(3,"GATE"),(4,"DUMMY"),(5,"GCUT"),
        (6,"NSEL"),(7,"PSEL"),(8,"BPR"),(9,"VBPR"),(10,"SDCON"),
        (11,"VSD"),(12,"VG"),(20,"M0"),(22,"V0"),(25,"M1"),(27,"V1"),
-       (30,"M2"),(32,"V2"),(35,"M3"),(37,"V3"),(40,"M4")]
+       (30,"M2"),(32,"V2"),(35,"M3"),(37,"V3"),(40,"M4"),(42,"V4"),(45,"M5"),(47,"V5"),(50,"M6"),(52,"V6"),(55,"M7"),(57,"V7"),(60,"M8"),(62,"V8"),(65,"M9"),(67,"V9"),(70,"M10"),(72,"V10"),(75,"M11")]
 PALETTE=["#70808d","#93c987","#e18aa2","#929fb2","#b08cc7","#e6b777",
          "#d5a2a2","#d6bf70","#a5a9b3","#99c3d0","#a3b0c1","#b6a4da",
          "#f2b46d","#b2bbc7","#568de8","#a0a9b6","#60b6cb","#a0a9b6",
@@ -19,7 +19,7 @@ PALETTE=["#70808d","#93c987","#e18aa2","#929fb2","#b08cc7","#e6b777",
 
 def render(path,out):
     l=db.Layout();l.read(str(path));top=l.top_cell()
-    if top.name not in ("OMEGA2_GT2N_PREVIEW_6X6","OMEGA2_GT2N_DIAMOND_REFERENCE"):
+    if top.name not in ("OMEGA2_GT2N_PREVIEW_6X6","OMEGA2_GT2N_DIAMOND_REFERENCE","GT2N_WAFER_WINDOW"):
         raise ValueError("Only bounded preview supported")
     top.flatten(True)
     layers=[]
