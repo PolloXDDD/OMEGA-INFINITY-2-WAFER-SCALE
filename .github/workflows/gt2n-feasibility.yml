@@ -1,0 +1,61 @@
+name: GT2N routing feasibility and official viewer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'gt2n_feasibility.py'
+      - 'verification/gt2n_crop.py'
+      - 'verification/patch_tt_gt2n.py'
+      - '.github/workflows/gt2n-feasibility.yml'
+permissions:
+  contents: read
+jobs:
+  feasibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install klayout
+      - name: Fetch pinned sources
+        run: |
+          git init pdk/GT2N
+          git -C pdk/GT2N fetch --depth=1 https://github.com/azadnaeemi/GT2N.git 5bc689fd70e4f2d7abf3952e17f308072bc2b0f6
+          git -C pdk/GT2N checkout --detach FETCH_HEAD
+          git init tt-viewer
+          git -C tt-viewer fetch --depth=1 https://github.com/TinyTapeout/tinytapeout_gds_viewer.git 2969b5e7b4004cc35875738ee53fa3043fd6b415
+          git -C tt-viewer checkout --detach FETCH_HEAD
+      - name: Quantify routing and resistance
+        run: python gt2n_feasibility.py --pdk pdk/GT2N --out runs/gt2n-feasibility
+      - name: Build actual wafer placement and bounded diamond
+        run: |
+          python wafer_gt2n_placement.py --pdk pdk/GT2N
+          python gt2n_diamond_reference.py --pdk pdk/GT2N
+          python verification/gt2n_crop.py runs/gt2n-wafer/OMEGA2_GT2N_PLACEMENT_NOT_SIGNOFF.oas runs/gt2n-feasibility/wafer-window.gds
+          cp runs/gt2n-diamond/OMEGA2_GT2N_DIAMOND_REFERENCE.gds runs/gt2n-feasibility/
+          cp wafer-explorer.html runs/gt2n-feasibility/
+          cp pdk/GT2N/LICENSE runs/gt2n-feasibility/GT2N-LICENSE.txt
+      - name: Build original Tiny Tapeout viewer with GT2N stack
+        run: |
+          python verification/patch_tt_gt2n.py tt-viewer pdk/GT2N
+          cd tt-viewer
+          npm ci --ignore-scripts
+          npm run build -- --base=./
+          cd ..
+          cp -r tt-viewer/dist runs/gt2n-feasibility/viewer
+          cp tt-viewer/LICENSE runs/gt2n-feasibility/viewer/LICENSE
+          if test -f tt-viewer/NOTICE; then cp tt-viewer/NOTICE runs/gt2n-feasibility/viewer/NOTICE; fi
+          cp runs/gt2n-feasibility/wafer-window.gds runs/gt2n-feasibility/viewer/
+          cp runs/gt2n-feasibility/OMEGA2_GT2N_DIAMOND_REFERENCE.gds runs/gt2n-feasibility/viewer/
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: omega-gt2n-feasibility
+          path: runs/gt2n-feasibility/
+          if-no-files-found: warn
