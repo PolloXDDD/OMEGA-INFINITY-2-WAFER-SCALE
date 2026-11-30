@@ -90,3 +90,7 @@ Root-level official [TT IHP template](https://github.com/TinyTapeout/ttihp-veril
 ## OMEGA open hybrid kit
 
 [Reproducible open EDA integration and nominal exposure field audit](docs/HYBRID_OPEN_KIT.md). Distinct technology revisions remain isolated; no fabrication claim.
+
+## Stage 8 reticle-interface research
+
+[Research overlap model, vertical expansion and fabrication requirements](docs/STITCH_RESEARCH.md). No production mask claim.

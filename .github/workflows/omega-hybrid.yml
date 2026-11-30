@@ -36,9 +36,6 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: cachix/install-nix-action@v31
-      - uses: cachix/cachix-action@v16
-        with:
-          name: fossi-foundation
       - name: Run pinned open digital flow
         run: |
           set -eo pipefail
