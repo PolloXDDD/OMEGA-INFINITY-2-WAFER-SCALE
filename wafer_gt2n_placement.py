@@ -142,7 +142,7 @@ def audit(path):
         raise ValueError(f"Incorrect expanded cell counts: {actual} != {expected}")
     def locate(cell,x=0,y=0):
         if cell.shapes(marker).size():
-            b=cell.shapes(marker).bbox()
+            b=next(iter(cell.shapes(marker).each())).box
             return (x+b.left,y+b.bottom)
         for inst in cell.each_inst():
             child=layout.cell(inst.cell_index)
