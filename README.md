@@ -38,3 +38,7 @@ Run the **Full wafer OASIS architecture** workflow. See [scope and layer definit
 ## Real IHP full-wafer placement experiment
 
 See [scope and instructions](docs/IHP_WAFER_PLACEMENT.md). The **IHP full wafer CMOS placement** workflow generates an unrouted hierarchical OASIS of real PDK standard cells. It does not implement the complete electrical network.
+
+## GT2N 2 nm full-wafer placement
+
+The advanced-node experiment uses the pinned GT2N predictive PDK. Run **GT2N full wafer CMOS placement** in Actions; see [scope and instructions](docs/GT2N_WAFER.md). Actual standard-cell placement only; no routed circuit or fabrication sign-off.
