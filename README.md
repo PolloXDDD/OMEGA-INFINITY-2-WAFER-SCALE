@@ -18,3 +18,7 @@ Source files from [wafer-space/reticle-stitcher](https://github.com/wafer-space/
 ## Status
 
 The geometry is parametrizable. Actual CMOS and BEOL layouts, foundry-specific stitching rules, PDK, DRC/LVS/PEX, and sign-off are not included. Do not submit these outputs as mask data. The intended architecture is an experimental analog/digital research concept; its computational claims remain unverified.
+
+## CMOS / BEOL architecture
+
+See [architecture specification](docs/ARCHITECTURE.md). Run `python omega_architecture.py` to generate the symbolic target and a small explicit graph with CMOS input attachments and a conceptual SVG. This adds connectivity intent, not process-qualified physical routing.
