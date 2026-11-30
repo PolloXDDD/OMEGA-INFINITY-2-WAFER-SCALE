@@ -47,7 +47,7 @@ def load_cells(library):
     return dst, cells, pitch, ox, oy
 
 
-def build(library, output, preview):
+def build(library, output, preview, source=SOURCE):
     import klayout.db as db
     dst,cells,p,ox,oy = load_cells(library)
     def array(parent,child,x,y,nx,ny,dx,dy):
@@ -73,8 +73,8 @@ def build(library, output, preview):
         cell=dst.create_cell(f"GT2N_BLOCK_PHASE_{phase}")
         rectangle(cell,0,0,BLOCK,BLOCK,phase)
         blocks.append(cell)
-    tx,lx=divmod(SOURCE[0],BLOCK)
-    ty,ly=divmod(SOURCE[1],BLOCK)
+    tx,lx=divmod(source[0],BLOCK)
+    ty,ly=divmod(source[1],BLOCK)
     special=dst.create_cell("GT2N_BLOCK_WITH_AIN_SITE")
     phase=(tx*BLOCK)%3
     rectangle(special,0,0,BLOCK,ly,phase)
@@ -109,7 +109,7 @@ def build(library, output, preview):
     small.write(str(preview))
 
 
-def audit(path):
+def audit(path, source=SOURCE):
     import klayout.db as db
     layout=db.Layout()
     layout.read(str(path))
@@ -134,7 +134,7 @@ def audit(path):
         cache[key]=out
         return out
 
-    expected={n:((SIDE+2-i)//3)*SIDE-int(i==SOURCE[0]%3)
+    expected={n:((SIDE+2-i)//3)*SIDE-int(i==source[0]%3)
               for i,n in enumerate(NAMES)}
     expected["AIN_marker"]=1
     actual=count(top)
@@ -153,14 +153,14 @@ def audit(path):
                 return locate(child,x+d.x,y+d.y)
         raise ValueError("AIN missing")
     p=round(PITCH/layout.dbu)
-    if locate(top)!=tuple(v*p+p//4 for v in SOURCE):
+    if locate(top)!=tuple(v*p+p//4 for v in source):
         raise ValueError("AIN at wrong site")
     b=top.bbox()
     if (b.left,b.bottom,b.right,b.top)!=(0,0,SIDE*p,SIDE*p):
         raise ValueError("Unexpected placement extent")
     return dict(status="GT2N_predictive_placement_only",pdk="GT2N",
                 cells_by_type=actual,actual_standard_cell_instances=sum(actual[n] for n in NAMES),
-                sites=SIDE**2,source_col_row=SOURCE,pitch_nm=PITCH*1000,
+                sites=SIDE**2,source_col_row=source,pitch_nm=PITCH*1000,
                 extent_mm=[SIDE*PITCH/1000]*2,cell_definitions=layout.cells(),
                 bytes=path.stat().st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                 routed_BEOL=False,power_routed=False,signoff=False)
@@ -170,12 +170,16 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--pdk",type=Path,required=True)
     p.add_argument("--out",type=Path,default=Path("runs/gt2n-wafer"))
+    p.add_argument("--projection",choices=("legacy","folded"),default="legacy")
     a=p.parse_args()
+    from diamond_projection import project as folded_project
+    source=folded_project(summary(TARGET)["source"]) if a.projection=="folded" else SOURCE
     a.out.mkdir(parents=True,exist_ok=True)
     lib=a.pdk/"gds/gt2_6t_std_cells_w13_svt.gds"
     path=a.out/"OMEGA2_GT2N_PLACEMENT_NOT_SIGNOFF.oas"
-    build(lib,path,a.out/"GT2N_preview_6x6.gds")
-    report=audit(path)
+    build(lib,path,a.out/"GT2N_preview_6x6.gds",source)
+    report=audit(path,source)
+    report["projection"]=a.projection
     (a.out/"placement-audit.json").write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps(report,indent=2))
 

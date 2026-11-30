@@ -1,0 +1,46 @@
+name: GT2N folded diamond projection
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'diamond_projection.py'
+      - 'test_diamond_projection.py'
+      - 'wafer_gt2n_placement.py'
+      - 'folded-explorer.html'
+      - '.github/workflows/folded-projection.yml'
+permissions:
+  contents: read
+jobs:
+  projection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install klayout
+      - name: Fetch pinned GT2N
+        run: |
+          git init pdk/GT2N
+          git -C pdk/GT2N fetch --depth=1 https://github.com/azadnaeemi/GT2N.git 5bc689fd70e4f2d7abf3952e17f308072bc2b0f6
+          git -C pdk/GT2N checkout --detach FETCH_HEAD
+      - name: Test exact projection
+        run: python -m unittest -v test_diamond_projection
+      - name: Analyze all projection candidates
+        run: python diamond_projection.py --pdk pdk/GT2N --out runs/folded
+      - name: Rebuild and audit GT2N OASIS
+        run: |
+          python wafer_gt2n_placement.py --projection folded --pdk pdk/GT2N --out runs/folded
+          cp pdk/GT2N/LICENSE runs/folded/GT2N-LICENSE.txt
+          cp folded-explorer.html runs/folded/
+      - name: Summarize
+        run: |
+          python -c 'import json; p=json.load(open("runs/folded/projection-audit.json")); print("## Folded projection (not routed)"); print(); print("Peak cut:",p["peak_cut_edges"]); print(); print("Mean improvement:",p["mean_improvement"]); print(); print("Total minimum wire / ideal capacity:",p["total_wire_lower_bound_ratio"])' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: omega-gt2n-folded-projection
+          path: runs/folded/
+          if-no-files-found: warn
