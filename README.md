@@ -82,3 +82,7 @@ See [scope](docs/COMPLETION_REFERENCE.md). Nominal resistance budget and indepen
 ## Stage 7 adaptive low-metal expansion
 
 See [stage 7](docs/GT2N_STAGE7.md). Candidate groups are tested jointly, with greedy fallback and a final independent DRC subset gate. The production design remains incomplete.
+
+## Tiny Tapeout IHP fabrication reference
+
+Root-level official [TT IHP template](https://github.com/TinyTapeout/ttihp-verilog-template/tree/1b6c4c79c9f29510ba8bfe4a61c7dfcc9f202063), configured for `ihp-sg13g2`, 2x2 tiles and an independently testable four-variable SAT demonstrator. See [pin protocol](docs/info.md). The wafer-scale GT2N research design remains separate; neither is claimed fabrication ready until the respective verification and acceptance criteria are met.
