@@ -74,3 +74,7 @@ See [scope](docs/GT2N_STAGE5.md). Conditional physical replication of a connecte
 ## Stage 6 dense seam routing
 
 See [dense seam routing scope](docs/GT2N_STAGE6.md). Conditional deployment of additional distinct diamond edges on the unchanged stage-5 slab.
+
+## Completion reference and exact branch ledger
+
+See [scope](docs/COMPLETION_REFERENCE.md). Nominal resistance budget and independent bounded Boolean SAT RTL; not a finished wafer netlist or signoff.

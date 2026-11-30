@@ -1,0 +1,45 @@
+name: GT2N completion ledger and SAT reference
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'gt2n_completion.py'
+      - 'rtl/omega_sat_reference.v'
+      - 'rtl/tb_sat_reference.v'
+      - '.github/workflows/completion-reference.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install klayout
+          sudo apt-get update -qq
+          sudo apt-get install -y iverilog yosys
+      - name: Fetch pinned GT2N
+        run: |
+          git init pdk/GT2N
+          git -C pdk/GT2N fetch --depth=1 https://github.com/azadnaeemi/GT2N.git 5bc689fd70e4f2d7abf3952e17f308072bc2b0f6
+          git -C pdk/GT2N checkout --detach FETCH_HEAD
+      - name: Exact branch ledger and nominal resistance budget
+        run: python gt2n_completion.py --pdk pdk/GT2N --out runs/completion
+      - name: Test bounded exact Boolean SAT reference
+        run: |
+          set -eo pipefail
+          mkdir -p runs/completion
+          iverilog -g2012 -s tb -o runs/completion/sat-sim rtl/omega_sat_reference.v rtl/tb_sat_reference.v
+          vvp runs/completion/sat-sim | tee runs/completion/sat-tests.log
+          yosys -p 'read_verilog rtl/omega_sat_reference.v; synth -top omega_sat_reference; stat; write_verilog runs/completion/sat-reference-netlist.v' > runs/completion/synthesis.log
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: omega-completion-reference
+          path: runs/completion/
+          if-no-files-found: warn
