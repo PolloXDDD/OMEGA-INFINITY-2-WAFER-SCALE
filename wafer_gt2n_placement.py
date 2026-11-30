@@ -47,7 +47,7 @@ def load_cells(library):
     return dst, cells, pitch, ox, oy
 
 
-def build(library, output, preview, source=SOURCE):
+def build(library, output, preview, source=SOURCE, mirror_rows=False):
     import klayout.db as db
     dst,cells,p,ox,oy = load_cells(library)
     def array(parent,child,x,y,nx,ny,dx,dy):
@@ -60,11 +60,30 @@ def build(library, output, preview, source=SOURCE):
             parent.insert(db.CellInstArray(child.cell_index(),trans,
                           db.Vector(dx,0),db.Vector(0,dy),nx,ny))
 
+    mirrored=[]
+    if mirror_rows:
+        for cell in cells:
+            wrapper=dst.create_cell("FLIP_ROW_"+cell.name)
+            h=round(.144/dst.dbu)
+            if abs(h*dst.dbu-.144)>1e-10:
+                raise ValueError("Cell height is off database grid")
+            wrapper.insert(db.CellInstArray(cell.cell_index(),db.Trans(0,True,0,h)))
+            if wrapper.bbox().bottom+oy<0 or wrapper.bbox().top+oy>p:
+                raise ValueError("Mirrored cell does not fit site")
+            mirrored.append(wrapper)
+
     def rectangle(parent,x0,y0,nx,ny,phase):
         for k,cell in enumerate(cells):
             x=x0+(k-phase-x0)%3
             n=max(0,(x0+nx-1-x)//3+1)
-            array(parent,cell,x*p+ox,y0*p+oy,n,ny,3*p,p)
+            if not mirror_rows:
+                array(parent,cell,x*p+ox,y0*p+oy,n,ny,3*p,p)
+            else:
+                for parity in (0,1):
+                    y=y0+(parity-y0)%2
+                    rows=max(0,(y0+ny-1-y)//2+1)
+                    ref=mirrored[k] if parity else cell
+                    array(parent,ref,x*p+ox,y*p+oy,n,rows,3*p,2*p)
 
     # Block length 1000 is not divisible by three; use three phase variants
     # to preserve the global column assignment throughout the entire wafer.

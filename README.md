@@ -54,3 +54,7 @@ See [experimental slab projection](docs/DIAMOND_SLAB.md). The original graph rem
 ## Physical global metal stage 1
 
 See [physical track hierarchy and limitations](docs/GT2N_GLOBAL_METAL_STAGE1.md). Runs the real GT2N metal geometry experiment for the slab, with open interblock terminals.
+
+## Stage 2 power / terminal access experiment
+
+See [scope and verification](docs/GT2N_STAGE2.md). Alternate mirrored placement, hierarchical backside supply, and bounded frontside access search. Not sign-off.
