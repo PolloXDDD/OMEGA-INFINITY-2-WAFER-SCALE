@@ -1,0 +1,46 @@
+name: IHP full wafer CMOS placement
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'wafer_ihp_placement.py'
+      - '.github/workflows/ihp-wafer-placement.yml'
+permissions:
+  contents: read
+jobs:
+  placement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: hpretl/iic-osic-tools:latest
+      options: --user root
+    defaults:
+      run:
+        shell: bash
+    env:
+      PDK: ihp-sg13g2
+      PDK_ROOT: /foss/pdks
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and audit PDK placement OASIS
+        run: |
+          set -eo pipefail
+          source /etc/profile.d/iic-osic-tools-setup.sh
+          mkdir -p runs/ihp-wafer-placement
+          python3 wafer_ihp_placement.py --pdk "$PDKPATH" 2>&1 | tee runs/ihp-wafer-placement/build.log
+          git -C "$PDKPATH" rev-parse HEAD > runs/ihp-wafer-placement/pdk-revision.txt || true
+      - name: Summarize placement
+        run: |
+          echo '## IHP real cell placement — not routed or sign-off' >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~json' >> "$GITHUB_STEP_SUMMARY"
+          cat runs/ihp-wafer-placement/placement-audit.json >> "$GITHUB_STEP_SUMMARY"
+          echo '~~~' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Open the OASIS in KLayout using a small hierarchy depth. Never flatten this file.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: omega-ihp-wafer-placement
+          path: runs/ihp-wafer-placement/
+          retention-days: 14
+          if-no-files-found: warn

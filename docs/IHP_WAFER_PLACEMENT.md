@@ -1,0 +1,7 @@
+# IHP wafer placement experiment
+
+Uses actual SG13G2 standard-cell GDS layouts for inverter, NAND2 and NOR2, not symbolic CMOS rectangles. Uses a provisional 4 × 5 µm pitch (not an optimized or verified floorplan), 51,750 columns and 41,400 rows on a 207 × 207 mm square. One central site is reserved as an abstract AIN marker. Expected count is 2,142,449,999 standard-cell instances. The generator checks each cell fits its site and audits the count by reading the actual OASIS back without flattening. Cells are not electrically connected and the diamond BEOL network is not routed. This is a placement density experiment, not a functioning processor or a tape-out. The 1e12-site abstract architecture remains a separate artifact. No claim of physical reticle stitching, DRC, LVS, PEX, yield, power, or signal integrity qualification is made.
+
+Run the **IHP full wafer CMOS placement** Actions workflow. Open its OASIS in KLayout with shallow hierarchy display; opening or flattening billions of cells may exhaust memory. To inspect actual CMOS shapes zoom into a small region and increase hierarchy depth. The experimental placement is not suitable for the Tiny Tapeout submission flow.
+
+Source: https://github.com/IHP-GmbH/IHP-Open-PDK/tree/main/ihp-sg13g2/libs.ref/sg13g2_stdcell . Uses IIC-OSIC-TOOLS container as in the existing physical reference flow. The mutable image tag means exact tool and PDK versions may vary. The new workflow must run successfully before the placement file is claimed to exist.

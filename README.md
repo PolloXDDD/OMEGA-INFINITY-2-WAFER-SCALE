@@ -34,3 +34,7 @@ Open [wafer-explorer.html](wafer-explorer.html) locally; see [limitations](docs/
 ## Abstract full wafer OASIS
 
 Run the **Full wafer OASIS architecture** workflow. See [scope and layer definitions](docs/WAFER_OASIS.md). This is an architectural marker database, not production mask data.
+
+## Real IHP full-wafer placement experiment
+
+See [scope and instructions](docs/IHP_WAFER_PLACEMENT.md). The **IHP full wafer CMOS placement** workflow generates an unrouted hierarchical OASIS of real PDK standard cells. It does not implement the complete electrical network.
