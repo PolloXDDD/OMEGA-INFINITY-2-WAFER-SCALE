@@ -19,4 +19,13 @@ class PhysicalReferenceTests(unittest.TestCase):
                 if a['layer']!=b['layer'] or a['net']==b['net']:continue
                 xx,yy,uu,vv=b['box']
                 self.assertFalse(max(x,xx)<=min(u,uu) and max(y,yy)<=min(v,vv),(a,b))
+    def test_m2_spacing(self):
+        boxes=[b for b in build()['boxes'] if b['layer']=='M2']
+        for i,a in enumerate(boxes):
+            x,y,u,v=a['box']
+            for b in boxes[i+1:]:
+                if a['net']==b['net']: continue
+                xx,yy,uu,vv=b['box']
+                dx=max(x-uu,xx-u,0); dy=max(y-vv,yy-v,0)
+                self.assertGreaterEqual(dx*dx+dy*dy,210**2,(a,b))
 if __name__=='__main__':unittest.main()

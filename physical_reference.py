@@ -33,7 +33,8 @@ def build(shape=(2,2,2)):
         # Metal1 uses asymmetric enclosure to fit the standard-cell signal pins.
         hx=105 if lower=='M1' else 145
         rect(lower,net,x-hx,y-145,x+hx,y+145)
-        rect(upper,net,x-145,y-145,x+145,y+145)
+        ux=105 if which=='V1' else 145
+        rect(upper,net,x-ux,y-145,x+ux,y+145)
     for gate in graph['gates']:
         n=gate['vertex']; x=origins[n]; name,width,access=CELLS[gate['kind']]
         instances.append(dict(id=gate['id'],cell=name,origin=[x,0],width=width))
@@ -49,7 +50,7 @@ def build(shape=(2,2,2)):
         routes.append(dict(endpoints=[u,v],track_y=y))
     for n in nodes:
         x,y=positions[n]; lo=min([y]+incident[n]); hi=max([y]+incident[n])
-        wire('M2','AIN',(x,lo),(x,hi),300)
+        wire('M2','AIN',(x,lo),(x,hi),200)
     labels.append(dict(layer='M2',net='AIN',point=list(positions[src])))
     # Reference digital chain uses separate lanes below the cell row.
     outputs={g['output']:pins[(g['id'],'Y')] for g in graph['gates']}
@@ -91,10 +92,19 @@ def export_oasis(plan, library_path, output):
         top.insert(db.CellInstArray(refs[name].cell_index(),db.Trans(x,y)))
     for b in plan['boxes']:
         layer=dst.layer(*LAYERS[b['layer']]); top.shapes(layer).insert(db.Box(*map(coord,b['box'])))
-    # Label datatype 2 is the IHP metal pin purpose; labels are not package pads.
+    # Internal library pin names are not external ports of this assembled circuit.
+    for metal in (8,10,30,50,67,126,134):
+        for purpose in (2,25):
+            layer=dst.layer(metal,purpose)
+            for cell in dst.each_cell():
+                if cell.cell_index()!=top.cell_index():
+                    cell.shapes(layer).clear()
+    # IHP pin geometry is datatype 2; text is datatype 25.
     for item in plan['labels']:
-        layer=dst.layer(LAYERS[item['layer']][0],2); x,y=map(coord,item['point'])
-        top.shapes(layer).insert(db.Text(item['net'],db.Trans(x,y)))
+        metal=LAYERS[item['layer']][0]; x,y=map(coord,item['point'])
+        h=coord(50)
+        top.shapes(dst.layer(metal,2)).insert(db.Box(x-h,y-h,x+h,y+h))
+        top.shapes(dst.layer(metal,25)).insert(db.Text(item['net'],db.Trans(x,y)))
     dst.write(str(output))
 
 

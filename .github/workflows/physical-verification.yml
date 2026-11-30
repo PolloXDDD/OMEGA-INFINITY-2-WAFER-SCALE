@@ -63,20 +63,33 @@ jobs:
         run: |
           set -eo pipefail
           python3 -m verification.build_reference --pdk "$PDKPATH" --out runs/verification 2>&1 | tee runs/verification/build.log
+      - name: Generate official seal ring and density fill
+        id: fill
+        if: steps.build.outcome == 'success'
+        run: |
+          set -eo pipefail
+          out="$PWD/runs/verification"
+          scripts="$PDKPATH/libs.tech/klayout/tech/scripts"
+          klayout -n sg13g2 -zz -r "$scripts/sealring.py" -rd width=220 -rd length=300 -rd offset_x=-60 -rd offset_y=-90 -rd input="$out/OMEGA2_REFERENCE_NOT_SIGNOFF.gds" -rd output="$out/with-seal.gds" 2>&1 | tee "$out/sealring.log"
+          test -s "$out/with-seal.gds"
+          klayout -n sg13g2 -zz -r "$scripts/filler.py" -rd output_file="$out/filled.gds" "$out/with-seal.gds" 2>&1 | tee "$out/fill.log"
+          test -s "$out/filled.gds"
+          python3 -c 'import klayout.db as d,sys; l=d.Layout();l.read(sys.argv[1]);l.write(sys.argv[2])' "$out/filled.gds" "$out/filled.oas"
+          echo "VERIFICATION_GDS=$out/filled.gds" >> "$GITHUB_ENV"
       - name: IHP DRC
         if: always() && steps.build.outcome == 'success'
         run: |
           set -eo pipefail
           out="$PWD/runs/verification"
           mkdir -p "$out/drc"
-          python3 "$PDKPATH/libs.tech/klayout/tech/drc/run_drc.py" --path="$out/OMEGA2_REFERENCE_NOT_SIGNOFF.gds" --topcell=OMEGA2_REFERENCE_NOT_SIGNOFF --run_dir="$out/drc" 2>&1 | tee "$out/drc.log"
+          python3 "$PDKPATH/libs.tech/klayout/tech/drc/run_drc.py" --path="${VERIFICATION_GDS:-$out/OMEGA2_REFERENCE_NOT_SIGNOFF.gds}" --topcell=OMEGA2_REFERENCE_NOT_SIGNOFF --run_dir="$out/drc" 2>&1 | tee "$out/drc.log"
       - name: IHP LVS
         if: always() && steps.build.outcome == 'success'
         run: |
           set -eo pipefail
           out="$PWD/runs/verification"
           mkdir -p "$out/lvs"
-          python3 "$PDKPATH/libs.tech/klayout/tech/lvs/run_lvs.py" --layout="$out/OMEGA2_REFERENCE_NOT_SIGNOFF.gds" --netlist="$out/OMEGA2_REFERENCE_NOT_SIGNOFF.cdl" --topcell=OMEGA2_REFERENCE_NOT_SIGNOFF --run_dir="$out/lvs" 2>&1 | tee "$out/lvs.log"
+          python3 "$PDKPATH/libs.tech/klayout/tech/lvs/run_lvs.py" --layout="${VERIFICATION_GDS:-$out/OMEGA2_REFERENCE_NOT_SIGNOFF.gds}" --netlist="$out/OMEGA2_REFERENCE_NOT_SIGNOFF.cdl" --topcell=OMEGA2_REFERENCE_NOT_SIGNOFF --run_dir="$out/lvs" 2>&1 | tee "$out/lvs.log"
           grep -Eiq 'Congratulations! Netlists match|Comparison mode: PASS' "$out/lvs.log"
       - name: Magic RC extraction
         if: always() && steps.build.outcome == 'success'
@@ -84,7 +97,7 @@ jobs:
           set -eo pipefail
           out="$PWD/runs/verification"
           mkdir -p "$out/pex"
-          sak-pex.sh -d -m 3 -n OMEGA2_REFERENCE_NOT_SIGNOFF_pex -w "$out/pex" "$out/OMEGA2_REFERENCE_NOT_SIGNOFF.gds" 2>&1 | tee "$out/pex.log"
+          sak-pex.sh -d -m 3 -n OMEGA2_REFERENCE_NOT_SIGNOFF_pex -w "$out/pex" "${VERIFICATION_GDS:-$out/OMEGA2_REFERENCE_NOT_SIGNOFF.gds}" 2>&1 | tee "$out/pex.log"
           find "$out/pex" -name '*.spice' -size +0c -print | grep .
       - name: Generate interactive GDS viewer
         if: always() && steps.build.outcome == 'success'
