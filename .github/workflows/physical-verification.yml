@@ -102,6 +102,19 @@ jobs:
       - name: Generate interactive GDS viewer
         if: always() && steps.build.outcome == 'success'
         run: python3 verification/layout_viewer.py runs/verification/OMEGA2_REFERENCE_NOT_SIGNOFF.gds runs/verification/layout-viewer.html
+      - name: Generate offline 3D reference viewer
+        if: always() && steps.build.outcome == 'success'
+        run: python3 verification/layout_3d.py runs/verification/OMEGA2_REFERENCE_NOT_SIGNOFF.gds runs/verification/layout-3d.html
+      - name: Add viewer links to job summary
+        if: always() && steps.build.outcome == 'success'
+        run: |
+          {
+            echo '## Layout viewers / Visualización'
+            echo '- Download the omega-physical-verification artifact and open layout-3d.html or layout-viewer.html.'
+            echo '- [Open official Tiny Tapeout 3D GDS viewer](https://gds-viewer.tinytapeout.com/?pdk=ihp-sg13g2)'
+            echo '- Drag and drop the extracted GDS or OASIS file into the official viewer; choose IHP SG13G2.'
+            echo '- These viewers describe the 15-cell reference, not a verified wafer-scale mask.'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Collect DRC markers even on failure
         if: always() && steps.build.outcome == 'success'
         run: |
