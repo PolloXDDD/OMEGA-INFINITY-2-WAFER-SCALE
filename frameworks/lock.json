@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "wafer": {
+    "pdk": "azadnaeemi/GT2N",
+    "commit": "5bc689fd70e4f2d7abf3952e17f308072bc2b0f6",
+    "artifact": {
+      "run": 46511498023,
+      "name": "omega-stage8",
+      "file": "OMEGA2_GT2N_STAGE8_NOT_SIGNOFF.oas"
+    },
+    "status": "predictive research"
+  },
+  "tools": [
+    {
+      "repo": "siliconcompiler/siliconcompiler",
+      "version": "0.39.1",
+      "role": "local digital flows"
+    },
+    {
+      "repo": "siliconcompiler/lambdapdk",
+      "version": "0.2.24",
+      "role": "GT2N and ICS55 independent targets"
+    },
+    {
+      "repo": "OSCC-Project/iEDA",
+      "commit": "65c39fd28aa0dc0cdd56325df07f6e440069061b",
+      "role": "independent LEF/DEF readback",
+      "binary": "iedaopensource/release:latest; resolved digest recorded at runtime"
+    },
+    {
+      "repo": "OpenOPC/OpenILT",
+      "commit": "dabb97c6ca3dfd159362e48273c436444c77353b",
+      "role": "benchmark optical simulation"
+    },
+    {
+      "repo": "LithoSimulator/K-Litho",
+      "commit": "ddd61e780a4b64d8e26d6baec945c91b07305b3b",
+      "role": "independent optical engine"
+    },
+    {
+      "repo": "PHIMO-Group/PKP3",
+      "commit": "9c38ccf3e2f5682ec7e859bcff9e41bde1e08996",
+      "role": "inventory only: predictive and commercial deck dependencies"
+    },
+    {
+      "repo": "xuguangsun/2D-customized-PDK",
+      "commit": "04e516cae97859474927e948f0625f7edf085fb5",
+      "role": "inventory only: MoS2 research, no production compatibility"
+    },
+    {
+      "repo": "openecos-projects/icsprout55-pdk",
+      "commit": "daa0e7a246a81aac8c7cdc4eeb2bd4eacac7452e",
+      "role": "separate PDK source inventory; actual SC package resolves its own version"
+    }
+  ],
+  "production_foundry": null
+}

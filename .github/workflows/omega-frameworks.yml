@@ -1,0 +1,149 @@
+name: OMEGA open framework integration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'frameworks/**'
+      - '.github/workflows/omega-frameworks.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  siliconcompiler:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        pdk: [gt2n, icsprout55]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install siliconcompiler==0.39.1 lambdapdk==0.2.24
+      - name: Configure and run bounded RTL via Docker
+        run: |
+          set -eo pipefail
+          mkdir -p runs/sc-${{ matrix.pdk }}
+          python frameworks/sc_flow.py --pdk ${{ matrix.pdk }} --out runs/sc-${{ matrix.pdk }} 2>&1 | tee runs/sc-${{ matrix.pdk }}/flow.log
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: omega-sc-${{ matrix.pdk }}
+          path: |
+            runs/sc-${{ matrix.pdk }}/
+            build/**/*.gds
+            build/**/*.gds.gz
+            build/**/*.def
+            build/**/*.json
+            build/**/*.log
+          if-no-files-found: warn
+  optical:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install klayout numpy pillow
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - uses: actions/download-artifact@v4
+        with:
+          name: omega-stage8
+          run-id: 46511498023
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: runs/stage8-input
+      - name: Extract actual M4 window
+        run: python frameworks/mask_window.py --artifact runs/stage8-input --out runs/optical
+      - name: OpenILT independent forward simulation
+        run: |
+          git init upstream-work/OpenILT
+          git -C upstream-work/OpenILT fetch --depth=1 https://github.com/OpenOPC/OpenILT.git dabb97c6ca3dfd159362e48273c436444c77353b
+          git -C upstream-work/OpenILT checkout --detach FETCH_HEAD
+          python frameworks/openilt_forward.py --engine upstream-work/OpenILT --mask runs/optical/M4-layout-input.png --out runs/optical/openilt
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: omega-optical-openilt
+          path: runs/optical/
+  klitho:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y liblapack-dev libfftw3-dev
+          python -m pip install klayout numpy pillow
+      - uses: actions/download-artifact@v4
+        with:
+          name: omega-stage8
+          run-id: 46511498023
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: runs/stage8-input
+      - run: python frameworks/mask_window.py --artifact runs/stage8-input --out runs/klitho
+      - name: Compile and use K-Litho on the same layout window
+        run: |
+          git init upstream-work/K-Litho
+          git -C upstream-work/K-Litho fetch --depth=1 https://github.com/LithoSimulator/K-Litho.git ddd61e780a4b64d8e26d6baec945c91b07305b3b
+          git -C upstream-work/K-Litho checkout --detach FETCH_HEAD
+          cp runs/klitho/M4-layout-input.bin upstream-work/K-Litho/mask/OMEGA.bin
+          cd upstream-work/K-Litho
+          make -C K-Litho-TCC
+          make -C K-Litho-SOCS
+          (cd K-Litho-TCC; sed 's/T1.bin/OMEGA.bin/g' test_tcc.sh > omega.sh; bash omega.sh)
+          (cd K-Litho-SOCS; sed 's/T1.bin/OMEGA.bin/g' test_socs.sh > omega.sh; bash omega.sh)
+          test -s K-Litho-SOCS/out/image.bin
+          cp -r K-Litho-SOCS/out ../../runs/klitho/socs-output
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: omega-optical-klitho
+          path: runs/klitho/
+  ieda:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          git init upstream-work/GT2N
+          git -C upstream-work/GT2N fetch --depth=1 https://github.com/azadnaeemi/GT2N.git 5bc689fd70e4f2d7abf3952e17f308072bc2b0f6
+          git -C upstream-work/GT2N checkout --detach FETCH_HEAD
+          python frameworks/ieda_coupon.py --pdk upstream-work/GT2N --out runs/ieda
+      - name: Independent GT2N LEF DEF import
+        run: |
+          docker pull iedaopensource/release:latest
+          docker image inspect --format '{{index .RepoDigests 0}}' iedaopensource/release:latest > runs/ieda/image-digest.txt
+          docker run --rm --network none --entrypoint bash -v "$PWD/runs/ieda:/work" iedaopensource/release:latest -c 'set -e; exe=$(command -v iEDA || find / -type f -name iEDA -perm -111 -print -quit 2>/dev/null); test -n "$exe"; "$exe" -script /work/readback.tcl'
+          test -s runs/ieda/readback.def
+          grep -q 'u0' runs/ieda/readback.def
+          grep -q 'u1' runs/ieda/readback.def
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: omega-ieda-interchange
+          path: runs/ieda/
+  pdk-inventory:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python frameworks/inventory.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: omega-pdk-inventory
+          path: runs/framework-inventory/

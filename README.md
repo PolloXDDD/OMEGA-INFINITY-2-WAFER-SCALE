@@ -94,3 +94,7 @@ Root-level official [TT IHP template](https://github.com/TinyTapeout/ttihp-veril
 ## Stage 8 reticle-interface research
 
 [Research overlap model, vertical expansion and fabrication requirements](docs/STITCH_RESEARCH.md). No production mask claim.
+
+## Open framework integration
+
+[SiliconCompiler/LambdaPDK, iEDA and optical research adapters](docs/OPEN_FRAMEWORKS.md). Independent technology targets and bounded experiments; no fabrication signoff.
