@@ -98,3 +98,7 @@ Root-level official [TT IHP template](https://github.com/TinyTapeout/ttihp-veril
 ## Open framework integration
 
 [SiliconCompiler/LambdaPDK, iEDA and optical research adapters](docs/OPEN_FRAMEWORKS.md). Independent technology targets and bounded experiments; no fabrication signoff.
+
+## Stage 9 automatic periodic routing
+
+[Periodic missing-edge search, multi-metal access and verification](docs/GT2N_STAGE9.md). Conditional deployment only.

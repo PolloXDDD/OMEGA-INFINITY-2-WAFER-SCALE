@@ -1,0 +1,43 @@
+name: OMEGA stage 9 automatic periodic routing
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'gt2n_periodic_router.py'
+      - '.github/workflows/omega-stage9.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install klayout
+      - uses: actions/download-artifact@v4
+        with:
+          name: omega-stage8
+          run-id: 46511498023
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: runs/stage8-input
+      - name: Fetch exact original GT2N geometry revision
+        run: |
+          git init pdk/GT2N
+          git -C pdk/GT2N fetch --depth=1 https://github.com/azadnaeemi/GT2N.git 5bc689fd70e4f2d7abf3952e17f308072bc2b0f6
+          git -C pdk/GT2N checkout --detach FETCH_HEAD
+      - name: Search and verify periodic diamond routing
+        run: |
+          set -eo pipefail
+          mkdir -p runs/stage9
+          python -u gt2n_periodic_router.py --pdk pdk/GT2N --artifact runs/stage8-input --out runs/stage9 2>&1 | tee runs/stage9/build.log
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: omega-stage9
+          path: runs/stage9/
+      - run: python -c 'import json,sys; sys.exit(0 if json.load(open("runs/stage9/stage9-audit.json"))["deployment_allowed"] else 1)'
