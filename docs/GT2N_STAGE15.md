@@ -1,0 +1,7 @@
+# Stage 15: independent terminal offsets
+
+Stage 14 reconciliation passed all 80 strips / 1,360 frontside layer-region comparisons, with zero polygon differences. Integrated stage 10/11 remains the accepted reference (65.425873% of 1,997,479,500,000 intended branches). The former logical-vs-physical count discrepancies are not a geometry mismatch against the periodic generator. Cross-reticle physical processing is still unqualified.
+
+Stage 15 extends the interstitial M3 router to independent M2 terminal jog displacement and seven intermediate x coordinates. Search uses all missing vertical parity families, actual coupon occupancy, exact default vias and conservative spacing. It never removes an existing branch. Conditional deployment requires serialized 80x80 and 120x120 coupons, exact independent M3 and M2 contact extraction, prior branch checks, analog connectivity and backside supply isolation. If the complete new set fails, smaller prefixes are tried; if no improvement is verified, no new wafer is created. The integrated OASIS is hash-checked, and new periodic cells overlay it without altering existing hierarchy. Readback independently counts all old and new instances and checks frontside preservation. No manufacturing release.
+
+The complete functional netlist, analog computation proof, remaining routing, extracted R/C equalization, package-level supply/thermal/EM closure, defect tolerance and foundry-authorized process remain outstanding. This is a design exploration step, not a complete manufacturing flow.

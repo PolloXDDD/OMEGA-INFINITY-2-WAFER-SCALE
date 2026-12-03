@@ -130,3 +130,7 @@ Root-level official [TT IHP template](https://github.com/TinyTapeout/ttihp-veril
 ## Seam geometry reconciliation
 
 [Compare actual field strips with phase-matched templates](docs/SEAM_GEOMETRY.md), independently of logical edge counting. No fabrication release.
+
+## Stage 15 asymmetric terminal routing
+
+[Independent terminal offsets on the integrated wafer](docs/GT2N_STAGE15.md). Conditional improvement, not manufacturing signoff.

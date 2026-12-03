@@ -1,0 +1,54 @@
+name: OMEGA stage 15 asymmetric terminal routing
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'gt2n_asymmetric_router.py'
+      - '.github/workflows/omega-stage15.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install klayout
+      - uses: actions/download-artifact@v4
+        with:
+          name: omega-stage8
+          run-id: 46511498023
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: runs/input-stage8
+      - uses: actions/download-artifact@v4
+        with:
+          name: omega-stage10
+          run-id: 47033337207
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: runs/input-stage10
+      - uses: actions/download-artifact@v4
+        with:
+          name: omega-integrated-wafer
+          run-id: 47036778175
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: runs/input-integrated
+      - name: Fetch exact predictive PDK
+        run: |
+          git init pdk/GT2N
+          git -C pdk/GT2N fetch --depth=1 https://github.com/azadnaeemi/GT2N.git 5bc689fd70e4f2d7abf3952e17f308072bc2b0f6
+          git -C pdk/GT2N checkout --detach FETCH_HEAD
+      - name: Search and independently verify added families
+        run: |
+          set -eo pipefail
+          mkdir -p runs/stage15
+          PYTHONPATH=. python -u gt2n_asymmetric_router.py --pdk pdk/GT2N --stage8 runs/input-stage8 --stage10 runs/input-stage10 --integrated runs/input-integrated --out runs/stage15 2>&1 | tee runs/stage15/build.log
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: omega-stage15
+          path: runs/stage15/
