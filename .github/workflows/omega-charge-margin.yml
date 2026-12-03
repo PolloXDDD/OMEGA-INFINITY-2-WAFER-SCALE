@@ -1,0 +1,22 @@
+name: Held-out transistor charge readout
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Instance dependent CMOS charge']
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  margin:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ github.event.workflow_run.id || '47158471485' }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          name: instance-charge-decks-logs-and-results
+          path: charge
+      - run: python3 verification/charge_margin.py charge/result.json
