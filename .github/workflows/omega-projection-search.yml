@@ -1,0 +1,20 @@
+name: Original diamond projection optimization
+on:
+  workflow_dispatch:
+  push:
+    paths: ['verification/original_projection_search.py', '.github/workflows/omega-projection-search.yml']
+permissions: {contents: read}
+jobs:
+  search:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          mkdir -p pdk/techlib
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/azadnaeemi/GT2N/5bc689fd70e4f2d7abf3952e17f308072bc2b0f6/techlib/gt2_tech.lef -o pdk/techlib/gt2_tech.lef
+          PYTHONPATH=. python3 verification/original_projection_search.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: exact-original-diamond-pareto
+          path: runs/original-projection.json
