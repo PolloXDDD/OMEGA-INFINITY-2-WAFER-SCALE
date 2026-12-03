@@ -118,3 +118,7 @@ Root-level official [TT IHP template](https://github.com/TinyTapeout/ttihp-veril
 ## Stage 13 multilayer signal access
 
 [Extend the verified bounded digital coupon](docs/GT2N_STAGE13.md). Not a full wafer netlist or signoff.
+
+## Stage 14 wafer hierarchy and nominal field audit
+
+[Independent hierarchy count and field cross-section verification](docs/GT2N_STAGE14.md). No production mask release.
