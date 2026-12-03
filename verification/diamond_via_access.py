@@ -34,7 +34,7 @@ def main():
     pads={}
     for i,body in re.findall(r"(?ms)^VIA V(\d+)_0 DEFAULT\s*\n(.*?)^END V\d+_0",lef):
         pads[int(i)]=[(n,tuple(round(float(z)*2000) for z in vals.split()))
-                      for n,vals in re.findall(r"LAYER (M\d+|RDL)\s*;\s*RECT\s+([-\d. ]+)\s*;",body)]
+                      for n,vals in re.findall(r"LAYER (M\d+|RDL)\s*;\s*RECT\s+([-\d.\s]+)\s*;",body)]
         assert len(pads[int(i)])==2
     towers={k:[p for j in range(k) for p in pads[j]] for k in range(1,15)}
     rows=defaultdict(list)
