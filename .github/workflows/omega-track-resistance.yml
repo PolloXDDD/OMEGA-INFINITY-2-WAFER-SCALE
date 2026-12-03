@@ -1,0 +1,21 @@
+name: GT2N coupon resistance optimization
+on:
+  workflow_dispatch:
+  push:
+    paths: ['verification/diamond_track_resistance.py','.github/workflows/omega-track-resistance.yml']
+permissions: {contents: read}
+jobs:
+  tracks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          mkdir -p pdk/techlib pdk/nxtgrd
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/azadnaeemi/GT2N/5bc689fd70e4f2d7abf3952e17f308072bc2b0f6/nxtgrd/GT2.itf -o pdk/nxtgrd/GT2.itf
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/azadnaeemi/GT2N/5bc689fd70e4f2d7abf3952e17f308072bc2b0f6/techlib/gt2_tech.lef -o pdk/techlib/gt2_tech.lef
+          PYTHONPATH=. python3 verification/diamond_track_resistance.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: gt2n-coupon-resistance
+          path: runs/track-resistance/
