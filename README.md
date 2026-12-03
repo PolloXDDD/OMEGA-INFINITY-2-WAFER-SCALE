@@ -106,3 +106,7 @@ Root-level official [TT IHP template](https://github.com/TinyTapeout/ttihp-veril
 ## Stage 10 adaptive reroute
 
 [Interstitial M3 routes, multi-start rip-up and production readiness report](docs/GT2N_STAGE10.md). No production release.
+
+## Stage 11 backside mesh and electrical audit
+
+[Backside power alternative and ideal-network boundary-condition tests](docs/GT2N_STAGE11.md). Separate conditional research artifact, not production-ready.
