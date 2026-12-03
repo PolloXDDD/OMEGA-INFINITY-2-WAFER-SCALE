@@ -146,3 +146,7 @@ Root-level official [TT IHP template](https://github.com/TinyTapeout/ttihp-veril
 ## Stage 16 upper interstitial routing
 
 [Two independent M4 terminal jogs and upper vertical trunks](docs/GT2N_STAGE16.md). Conditional research geometry only.
+
+## Stage-15 capacity and resistance update
+
+[Physical seam capacity diagnostic and refreshed nominal resistance](docs/STAGE15_CAPACITY.md). Not a complete router or signoff.
