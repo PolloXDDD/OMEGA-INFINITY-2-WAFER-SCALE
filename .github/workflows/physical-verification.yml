@@ -6,7 +6,10 @@ on:
     paths:
       - 'physical_reference.py'
       - 'omega_architecture.py'
-      - 'verification/**'
+      - 'verification/build_reference.py'
+      - 'verification/check_drc.py'
+      - 'verification/layout_viewer.py'
+      - 'verification/layout_3d.py'
       - '.github/workflows/physical-verification.yml'
 
 permissions:
@@ -97,7 +100,9 @@ jobs:
           set -eo pipefail
           out="$PWD/runs/verification"
           mkdir -p "$out/pex"
-          sak-pex.sh -d -m 3 -n OMEGA2_REFERENCE_NOT_SIGNOFF_pex -w "$out/pex" "${VERIFICATION_GDS:-$out/OMEGA2_REFERENCE_NOT_SIGNOFF.gds}" 2>&1 | tee "$out/pex.log"
+          mkdir -p "$out/pex-input"
+          cp "${VERIFICATION_GDS:-$out/OMEGA2_REFERENCE_NOT_SIGNOFF.gds}" "$out/pex-input/OMEGA2_REFERENCE_NOT_SIGNOFF.gds"
+          sak-pex.sh -d -m 3 -n OMEGA2_REFERENCE_NOT_SIGNOFF_pex -w "$out/pex" "$out/pex-input/OMEGA2_REFERENCE_NOT_SIGNOFF.gds" 2>&1 | tee "$out/pex.log"
           find "$out/pex" -name '*.spice' -size +0c -print | grep .
       - name: Generate interactive GDS viewer
         if: always() && steps.build.outcome == 'success'

@@ -1,0 +1,6 @@
+# Stage 13 multilayer signal access
+Stage 12 passed subset DRC and polygon extraction for 1,170 of 2,399 requested reference Y/B nets, with 1,229 remaining. Stage 13 imports the actual accepted coupon and independently re-extracts its prior netlist. It tries M2/M4/M6/M8 horizontal trunks and independently displaced pin landings with short M3 access, using exact default via templates. No existing shape is removed. Reloaded geometry must preserve stage 6-9 trunk checks, all expected digital pairs, AIN separation and backside power isolation. Report distinguishes successful partial improvement from complete routing of this reference netlist. No full-wafer signal replication is authorized. Stage 10 remains a separate in-flight search.
+
+The unrelated IHP physical reference PEX invocation is also corrected: its input filename now matches the layout top-cell name, including when using the filled GDS. This addresses the observed Magic wrapper filename mismatch, not any remaining electrical/DRC failures. Narrow the workflow path trigger to the actual IHP verification modules to avoid rerunning it for each GT2N experiment.
+
+Manufacturing remains blocked: a full functional netlist and qualified manufacturing PDK do not exist in the project, and the ideal DC test does not validate the proposed SAT mechanism. No fabrication release.

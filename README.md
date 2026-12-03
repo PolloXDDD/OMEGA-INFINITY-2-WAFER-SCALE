@@ -114,3 +114,7 @@ Root-level official [TT IHP template](https://github.com/TinyTapeout/ttihp-veril
 ## Stage 12 digital access and transient characterization
 
 [Bounded Y/B physical access and normalized RC experiment](docs/GT2N_STAGE12.md). Full functional netlist remains undefined.
+
+## Stage 13 multilayer signal access
+
+[Extend the verified bounded digital coupon](docs/GT2N_STAGE13.md). Not a full wafer netlist or signoff.
