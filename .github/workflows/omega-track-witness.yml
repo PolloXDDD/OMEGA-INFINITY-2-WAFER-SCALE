@@ -1,0 +1,20 @@
+name: Named two-tier GT2N track witness
+on:
+  workflow_dispatch:
+  push:
+    paths: ['verification/diamond_track_witness.py','.github/workflows/omega-track-witness.yml']
+permissions: {contents: read}
+jobs:
+  tracks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          mkdir -p pdk/techlib
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/azadnaeemi/GT2N/5bc689fd70e4f2d7abf3952e17f308072bc2b0f6/techlib/gt2_tech.lef -o pdk/techlib/gt2_tech.lef
+          PYTHONPATH=. python3 verification/diamond_track_witness.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: two-tier-track-assignments
+          path: runs/track-witness/
