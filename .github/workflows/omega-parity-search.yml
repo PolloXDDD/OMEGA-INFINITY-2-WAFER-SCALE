@@ -1,0 +1,17 @@
+name: Exact diamond sublattice orientation search
+on:
+  workflow_dispatch:
+  push:
+    paths: ['verification/diamond_parity_search.py','.github/workflows/omega-parity-search.yml']
+permissions: {contents: read}
+jobs:
+  search:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: PYTHONPATH=. python3 verification/diamond_parity_search.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: original-diamond-parity-search
+          path: runs/parity-search/
