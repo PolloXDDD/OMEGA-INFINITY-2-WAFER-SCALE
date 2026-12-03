@@ -134,3 +134,7 @@ Root-level official [TT IHP template](https://github.com/TinyTapeout/ttihp-veril
 ## Stage 15 asymmetric terminal routing
 
 [Independent terminal offsets on the integrated wafer](docs/GT2N_STAGE15.md). Conditional improvement, not manufacturing signoff.
+
+## Electrical closure feasibility
+
+[Weighted nominal resistance ledger and common-A functional audit](docs/ELECTRICAL_CLOSURE.md). Not extracted impedance or manufacturing signoff.
