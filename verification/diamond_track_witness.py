@@ -36,13 +36,14 @@ def layers(lef):
     return found
 
 
-def demands(pool):
+def demands(pool, flip_z=False):
     groups=defaultdict(list)
     order=tile(W,H,"snake")
     def position(v):
         x,y,z,s=v
         t,i=divmod(x,2500)
-        u,b=order[(2*i+s) if t==0 else -1-(2*i+s)]
+        sub=s^(z%2) if flip_z else s
+        u,b=order[(2*i+sub) if t==0 else -1-(2*i+sub)]
         return t,y*W+u,z*H+b
     edges=vertical=0
     for x,y,z in itertools.product(*(range(d) for d in SHAPE)):
@@ -65,8 +66,8 @@ def demands(pool):
     return groups,edges,vertical
 
 
-def allocate(pool,stack,out):
-    groups,edges,mivs=demands(pool)
+def allocate(pool,stack,out,flip_z=False):
+    groups,edges,mivs=demands(pool,flip_z)
     assigned=missing=0
     index={name:(pitch,width,gap,offset) for _,name,pitch,width,gap,offset in stack}
     with gzip.open(out,"wt") as writer:
@@ -120,6 +121,6 @@ if __name__=="__main__":
     stack=layers(Path("pdk/techlib/gt2_tech.lef").read_text())
     folder=Path("runs/track-witness")
     folder.mkdir(parents=True,exist_ok=True)
-    rows=[allocate(p,stack,folder/f"strips-{p}.jsonl.gz") for p in (4,8)]
+    rows=[allocate(p,stack,folder/f"z-parity-{p}.jsonl.gz",True) for p in (4,8)]
     (folder/"report.json").write_text(json.dumps(rows,indent=2))
     print(json.dumps(rows))

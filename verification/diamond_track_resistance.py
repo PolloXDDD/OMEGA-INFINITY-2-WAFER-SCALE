@@ -19,7 +19,7 @@ def main():
     sheet={n:float(v) for n,v in re.findall(r"(?m)^CONDUCTOR (M\d+|RDL) \{[^}]*RPSQ=([\d.]+)",tech)}
     vias={int(i):float(v) for i,v in re.findall(r"(?m)^VIA V(\d+) \{[^}]*RPV=([\d.]+)",tech)}
     stack=layers(Path("pdk/techlib/gt2_tech.lef").read_text())
-    groups,edges,mivs=demands(POOL)
+    groups,edges,mivs=demands(POOL,flip_z=True)
     total_parts=Counter(e for intervals in groups.values() for _,_,e in intervals)
     level={name:14 if name=="RDL" else int(name[1:]) for _,name,*_ in stack}
     width={name:w for _,name,_,w,_,_ in stack}
