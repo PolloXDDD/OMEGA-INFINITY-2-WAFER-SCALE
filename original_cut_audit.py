@@ -5,6 +5,7 @@ import re
 from decimal import Decimal
 from pathlib import Path
 
+from diamond_slab import capacities, dimensions, measure
 from omega_architecture import TARGET, example, summary
 
 
@@ -53,5 +54,22 @@ def audit(lef):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tech_lef", type=Path)
-    result = audit(parser.parse_args().tech_lef.read_text())
+    lef_path = parser.parse_args().tech_lef
+    result = audit(lef_path.read_text())
+    if lef_path.name != "gt2_tech.lef" or lef_path.parent.name != "techlib":
+        # capacities() expects the pinned PDK directory layout.
+        parser.error("Supply the path ending in techlib/gt2_tech.lef")
+    if dimensions(100) != TARGET:
+        raise ValueError("Macro side 100 changed the original graph dimensions")
+    cap = capacities(lef_path.parent.parent)
+    alt = measure(100, cap)
+    result["original_graph_macro100"] = {
+        "source_site": alt["source_site"],
+        "edges": alt["edges"],
+        "peak_cut_edges_HV": alt["peak_cut_edges"],
+        "ideal_tracks_HV": [cap["HORIZONTAL"], cap["VERTICAL"]],
+        "peak_utilization_HV": alt["idealized_cut_utilization"],
+        "max_branch_manhattan_um": alt["max_um"],
+        "physical_routing_verified": False,
+    }
     print(json.dumps(result, indent=2))

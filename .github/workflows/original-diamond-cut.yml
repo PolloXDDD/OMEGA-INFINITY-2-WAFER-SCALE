@@ -4,6 +4,7 @@ on:
     paths:
       - 'original_cut_audit.py'
       - 'omega_architecture.py'
+      - 'diamond_slab.py'
       - '.github/workflows/original-diamond-cut.yml'
   workflow_dispatch:
 permissions:
@@ -17,8 +18,9 @@ jobs:
       - name: Check original placement and pinned frontside stack
         run: |
           set -euo pipefail
-          curl --fail --retry 2 --location --output "$RUNNER_TEMP/gt2.lef" https://raw.githubusercontent.com/azadnaeemi/GT2N/5bc689fd70e4f2d7abf3952e17f308072bc2b0f6/techlib/gt2_tech.lef
-          python3 original_cut_audit.py "$RUNNER_TEMP/gt2.lef" | tee cut-audit.json
+          mkdir -p "$RUNNER_TEMP/pdk/techlib"
+          curl --fail --retry 2 --location --output "$RUNNER_TEMP/pdk/techlib/gt2_tech.lef" https://raw.githubusercontent.com/azadnaeemi/GT2N/5bc689fd70e4f2d7abf3952e17f308072bc2b0f6/techlib/gt2_tech.lef
+          python3 original_cut_audit.py "$RUNNER_TEMP/pdk/techlib/gt2_tech.lef" | tee cut-audit.json
           python3 - <<'PY'
           import json
           audit = json.load(open("cut-audit.json"))
@@ -26,6 +28,10 @@ jobs:
           assert audit["target"]["edges"] == 1999800000000
           assert audit["crossing_edges"] == 9950000000
           assert audit["optimistic_capacity"] == 165575964
+          alt = audit["original_graph_macro100"]
+          assert alt["edges"] == audit["target"]["edges"]
+          assert all(ratio > 1 for ratio in alt["peak_utilization_HV"])
+          print(alt)
           PY
       - uses: actions/upload-artifact@v6
         with:
