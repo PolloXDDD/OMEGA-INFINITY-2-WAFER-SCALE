@@ -102,17 +102,19 @@ def seam_geometry(l,top,mp,axis,boundary,transverse,keys):
     for k,n in keys.items():
         if k[0]!=axis:continue
         if (k[3] if axis=="H" else k[4])==seam%2:expected[n]+=1
-    actual=Counter()
+    actual=Counter();crossings={}
     for n in s9.METALS:
         idx=l.find_layer(*mp[n])
         if idx is None:continue
         reg=(db.Region(top.begin_shapes_rec_overlapping(idx,box))&db.Region(box)).merged()
         for poly in reg.each():
             b=poly.bbox()
-            if axis=="H" and b.left==box.left and b.right==box.right:actual[n]+=1
-            if axis=="V" and b.bottom==box.bottom and b.top==box.top:actual[n]+=1
-    assert actual==expected,(axis,boundary,transverse,dict(expected),dict(actual))
-    return dict(transverse_macro=transverse,expected=dict(expected),actual=dict(actual))
+            if axis=="H" and b.left==box.left and b.right==box.right:
+                actual[n]+=1;crossings.setdefault(n,[]).append([(b.bottom-box.bottom)*l.dbu*1000,(b.top-box.bottom)*l.dbu*1000])
+            if axis=="V" and b.bottom==box.bottom and b.top==box.top:
+                actual[n]+=1;crossings.setdefault(n,[]).append([(b.left-box.left)*l.dbu*1000,(b.right-box.left)*l.dbu*1000])
+    return dict(transverse_macro=transverse,expected=dict(expected),actual=dict(actual),
+                matched=actual==expected,offset_intervals_nm={n:sorted(v) for n,v in crossings.items()})
 
 def main():
     p=argparse.ArgumentParser()
@@ -170,7 +172,9 @@ def main():
             samples=[seam_geometry(l,t,mp,axis,boundary,z,keys) for z in probes]
             seams.append(dict(axis=axis,boundary=boundary,intended=200*nother,materialized=total_seam,
                 missing=200*nother-total_seam,by_layer=dict(layers),samples=samples))
+    mismatches=[dict(axis=s["axis"],boundary=s["boundary"],**p) for s in seams for p in s["samples"] if not p["matched"]]
     report=dict(scope="Exact hierarchical counts and nominal seam cross-section samples; not full DRC/LVS/PEX",
+        seam_checks_passed=not mismatches,seam_mismatches=[{k:v for k,v in p.items() if k!="offset_intervals_nm"} for p in mismatches],
         input_sha256=s9.sha(p11),gate_counts=actual_gates,total_gates=sum(actual_gates.values()),
         vertices=local.NX*local.NY,frontside_preservation=preserved,materialized_edges=total,
         intended_edges=intended,missing_edges=intended-total,coverage=total/intended,fields=fields,seams=seams,
@@ -180,4 +184,5 @@ def main():
         foundry_authorization=False,production_mask_ready=False,production_ready=False)
     (a.out/"wafer-audit.json").write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps({k:v for k,v in report.items() if k not in ("fields","seams")},indent=2),flush=True)
+    if mismatches:raise SystemExit(1)
 if __name__=="__main__":main()
