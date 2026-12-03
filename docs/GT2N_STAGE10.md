@@ -1,0 +1,7 @@
+# Stage 10: Adaptive rerouting
+
+The last accepted baseline is stage 9, 1,279,368,483,750 of 1,997,479,500,000 diamond branches. Stage 10 introduces an interstitial vertical M3 trunk between the two vertex columns, with distinct displaced M2 terminal jogs and default V2 shapes. Three deterministic search modes preserve or rip up the stage-9 family routes, never changing the immutable stage-8 hierarchy. Any replacement must recover all previous logical keys and improve the exact weighted wafer edge count. Two bounded serialized coupon sizes (80 and 120 sites per side) gate deployment; new M3 trunks and M2 jogs have independent cut checks. Full layout readback counts array instances. A failed search or failed verification preserves stage 9, not a new manufacturing output.
+
+The readiness report is separate from routing success. Full digital signal connectivity, functional proof, whole-wafer DRC/LVS/PEX, RC matching, power/thermal/package closure, defect tolerance, real stitching rules and a production PDK are still missing. GT2N cannot be submitted as a manufacturing process. This is not a tapeout release.
+
+A bounded routing pass is not proof that a trillion-element passive network solves SAT. The distinct four-variable digital reference remains independent. The nominal 48-field decomposition does not constitute qualified exposure masks.

@@ -102,3 +102,7 @@ Root-level official [TT IHP template](https://github.com/TinyTapeout/ttihp-veril
 ## Stage 9 automatic periodic routing
 
 [Periodic missing-edge search, multi-metal access and verification](docs/GT2N_STAGE9.md). Conditional deployment only.
+
+## Stage 10 adaptive reroute
+
+[Interstitial M3 routes, multi-start rip-up and production readiness report](docs/GT2N_STAGE10.md). No production release.

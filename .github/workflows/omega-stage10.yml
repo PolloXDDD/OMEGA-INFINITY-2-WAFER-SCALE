@@ -1,0 +1,54 @@
+name: OMEGA stage 10 adaptive reroute and readiness
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'gt2n_adaptive_router.py'
+      - 'verification/production_readiness.py'
+      - '.github/workflows/omega-stage10.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install klayout
+      - uses: actions/download-artifact@v4
+        with:
+          name: omega-stage8
+          run-id: 46511498023
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: runs/stage8-input
+      - uses: actions/download-artifact@v4
+        with:
+          name: omega-stage9
+          run-id: 46731803493
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: runs/stage9-input
+      - name: Fetch pinned PDK
+        run: |
+          git init pdk/GT2N
+          git -C pdk/GT2N fetch --depth=1 https://github.com/azadnaeemi/GT2N.git 5bc689fd70e4f2d7abf3952e17f308072bc2b0f6
+          git -C pdk/GT2N checkout --detach FETCH_HEAD
+      - name: Search and verify
+        run: |
+          set -eo pipefail
+          mkdir -p runs/stage10
+          python -u gt2n_adaptive_router.py --pdk pdk/GT2N --stage8 runs/stage8-input --stage9 runs/stage9-input --out runs/stage10 2>&1 | tee runs/stage10/build.log
+      - name: Readiness report
+        if: always()
+        run: python verification/production_readiness.py --stage9 runs/stage9-input --stage10 runs/stage10 --out runs/stage10/production-readiness.json
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: omega-stage10
+          path: runs/stage10/
+      - name: Require verified improvement
+        run: python -c 'import json,sys; sys.exit(0 if json.load(open("runs/stage10/stage10-audit.json"))["deployment_allowed"] else 1)'
