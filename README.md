@@ -142,3 +142,7 @@ Root-level official [TT IHP template](https://github.com/TinyTapeout/ttihp-veril
 ## DC matching options
 
 [Nominal bounded wire-width optimization](docs/DC_MATCHING_OPTIONS.md). No physical changes or signoff.
+
+## Stage 16 upper interstitial routing
+
+[Two independent M4 terminal jogs and upper vertical trunks](docs/GT2N_STAGE16.md). Conditional research geometry only.
