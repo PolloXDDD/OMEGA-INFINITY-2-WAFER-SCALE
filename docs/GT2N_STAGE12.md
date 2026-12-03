@@ -1,0 +1,8 @@
+# Stage 12: functional access and transient characterization
+Stage 11 succeeded: 28,798 BPR supply pin locations verified in a 120x120 coupon, two isolated components and zero subset violations; OASIS 15,319 bytes. Its DC test also found a constant equilibrium with a single voltage boundary. The accepted stage-9 routing and stage-11 power generator are used together in a bounded 60x60 coupon.
+
+The digital access test attempts explicit Y-to-B links between successive gates within each three-cell group (NOT, NAND, NOR) at several M2 offsets using default V1. It never deploys the fixed reference wiring to the wafer. Actual merged polygons are extracted; the expected pair of pins must be exactly the group connected by each net, and all A pins must stay connected to AIN. Existing stage 8 and 9 distinct trunks and backside supply connectivity are checked. Missing candidate nets are reported separately; a successful experiment is not a claim that all pairs route or that Circuit-SAT is implemented.
+
+The transient job compares normalized linear RC on the accepted subgraph and full graph with positive hypothetical conductance and equal capacitance. It uses step refinement; physical time constants, CMOS leakage and active feedback are not calibrated or verified. It cannot establish SAT functionality. The functional interface contract in verification/functional_contract.json records the actual missing design specification; there is no general netlist implied by a trillion-gate placement.
+
+No foundry-qualified process, tapeout or production release is claimed. Stage 10 remains separate and can be merged only after verified results.

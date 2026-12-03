@@ -1,0 +1,55 @@
+name: OMEGA stage 12 signal access and transient characterization
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'verification/digital_access.py'
+      - 'verification/grid_transient.py'
+      - '.github/workflows/omega-stage12.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  characterize:
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [signal-access, transient]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install klayout numpy scipy
+      - uses: actions/download-artifact@v4
+        with:
+          name: omega-stage8
+          run-id: 46511498023
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: runs/stage8-input
+      - uses: actions/download-artifact@v4
+        with:
+          name: omega-stage9
+          run-id: 46731803493
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: runs/stage9-input
+      - name: Fetch original GT2N PDK
+        if: matrix.test == 'signal-access'
+        run: |
+          git init pdk/GT2N
+          git -C pdk/GT2N fetch --depth=1 https://github.com/azadnaeemi/GT2N.git 5bc689fd70e4f2d7abf3952e17f308072bc2b0f6
+          git -C pdk/GT2N checkout --detach FETCH_HEAD
+      - name: Verify signal-access coupon
+        if: matrix.test == 'signal-access'
+        run: PYTHONPATH=. python -u verification/digital_access.py --pdk pdk/GT2N --stage8 runs/stage8-input --stage9 runs/stage9-input --out runs/stage12
+      - name: Normalized transient simulation
+        if: matrix.test == 'transient'
+        run: PYTHONPATH=. python -u verification/grid_transient.py --stage8 runs/stage8-input --stage9 runs/stage9-input --out runs/stage12/transient.json
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: omega-stage12-${{ matrix.test }}
+          path: runs/stage12/

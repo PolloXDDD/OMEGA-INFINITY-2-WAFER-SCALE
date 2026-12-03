@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "scope": "required functional interface before full signal routing",
+  "site_count": 1000000000000,
+  "gate_count": 999999999999,
+  "source": {
+    "kind": "AIN",
+    "vertex": [
+      400000,
+      625010
+    ],
+    "gate": null
+  },
+  "pin_contract": {
+    "A": "diamond vertex",
+    "B": "explicit driver required for each NAND2/NOR2",
+    "Y": "explicit consumer or declared external output/unused"
+  },
+  "required": [
+    "complete instance-to-gate mapping and circuit input encoding",
+    "explicit driver and sink sets for each B/Y net",
+    "input/output protocol and active or transient computation model",
+    "correctness against SAT and UNSAT instances",
+    "loading, reset, readout and power constraints"
+  ],
+  "status": "not supplied; no production netlist",
+  "example": "stage12 Y/B coupon tests only an independent reference triplet",
+  "production_ready": false
+}
