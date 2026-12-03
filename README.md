@@ -154,3 +154,9 @@ Root-level official [TT IHP template](https://github.com/TinyTapeout/ttihp-veril
 ## Stage 17 horizontal M10 access
 
 [Displaced terminal via stacks on stage 15](docs/GT2N_STAGE17.md). Independent research candidate.
+
+## Original diamond closure results, 3 December 2026
+
+* [Exact original-placement cut certificate and assumptions](docs/ORIGINAL_DIAMOND_FEASIBILITY.md). The explorer placement requires 9,950,000,000 distinct crossings at the central cut; the pinned M0–RDL full-wafer width budget is at most 165,575,964 under the stated wire model. The graph-preserving 100 × 100 macro alternative requires 51,999,900 horizontal and 50,010,000 vertical crossings at its respective worst cuts, versus 29,826,348 and 27,297,374 preferred-direction tracks over the 207 mm placement. [CI results](https://github.com/PolloXDDD/OMEGA-INFINITY-2-WAFER-SCALE/actions/runs/47156268583).
+* [Two-clause functional discriminator](docs/ORIGINAL_SAT_DISCRIMINATOR.md). For two independent sign pins, the required SAT table is 1001; none of the six reachable single-output Boolean functions under the exogenous-A model has that table. Analog instance encoding and feedback remain open.
+* [IHP SG13G2 bounded physical verification](https://github.com/PolloXDDD/OMEGA-INFINITY-2-WAFER-SCALE/actions/runs/47155890750). Enlarging the separate 15-cell reference coupon seal to 1 mm square brought all nine previously failing density checks within limits. DRC marker count zero; LVS netlists match; Magic RC extraction produced a SPICE artifact. Full wafer routing, impedance, power, thermal, defects and foundry signoff are open.
