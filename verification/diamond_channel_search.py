@@ -1,5 +1,6 @@
 """Per-row and per-column interval routing audit on the original folded graph."""
 from collections import defaultdict
+import itertools
 import heapq
 import json
 import math
@@ -31,7 +32,7 @@ def color(intervals):
     return len(ends)
 
 
-def local_demand(w,h,curve,rule,parity):
+def channel_intervals(w,h,curve,rule,parity):
     order=tile(w,h,curve)
     if parity:
         order.reverse()
@@ -55,7 +56,12 @@ def local_demand(w,h,curve,rule,parity):
                         channels[1][vx if horizontal_first else ux].append(tuple(sorted((uy,vy))))
     # All possible local overlaps occur in three consecutive tiles:
     # each branch stays inside one tile or crosses one adjoining seam.
-    return [max(map(color,rows.values())) for rows in channels]
+    return channels
+
+
+def local_demand(w,h,curve,rule,parity):
+    rows_by_axis=channel_intervals(w,h,curve,rule,parity)
+    return [max(map(color,rows.values())) for rows in rows_by_axis]
 
 
 def main():
@@ -76,6 +82,24 @@ def main():
     for tiers in (2,4):
         print(json.dumps(min((r for r in results if r["tiers"]==tiers),key=lambda r:r["peak"])))
     print("Channel candidates",len(results))
+    # Pool adjacent parallel lanes. Permit short access jogs within each band.
+    # Check every starting phase across three tiles, including seam-straddling bands.
+    w,h=50,100
+    pools=[]
+    for size in (2,4,8):
+        demand=[0,0]
+        for parity in (0,1):
+            pair=channel_intervals(w,h,"snake","HV",parity)
+            for axis,lines in enumerate(pair):
+                for start in range(3*(h,w)[axis]-size+1):
+                    intervals=itertools.chain.from_iterable(lines.get(i,()) for i in range(start,start+size))
+                    demand[axis]=max(demand[axis],color(intervals))
+        cap=[track_budget(size*20.7/h,"HORIZONTAL",lef),track_budget(size*20.7/w,"VERTICAL",lef)]
+        row=dict(pool=size,demand=demand,capacity=cap,pass_both=all(x<=y for x,y in zip(demand,cap)),
+                 max_access_jog_um=[size*20.7/h,size*20.7/w])
+        pools.append(row)
+        print("Pooled strips",json.dumps(row))
+    Path("runs/pooled-strips.json").write_text(json.dumps(pools,indent=2))
     # Change the layer stack for this experiment. Skip the previously rejected
     # single-tier/reference-stack target; search additional 24 nm signal layers.
     extras=[]
