@@ -122,3 +122,7 @@ Root-level official [TT IHP template](https://github.com/TinyTapeout/ttihp-veril
 ## Stage 14 wafer hierarchy and nominal field audit
 
 [Independent hierarchy count and field cross-section verification](docs/GT2N_STAGE14.md). No production mask release.
+
+## Integrated routing and power research baseline
+
+[Stage 10 + Stage 11 integration](docs/INTEGRATED_WAFER.md). Conditional research OASIS only.
