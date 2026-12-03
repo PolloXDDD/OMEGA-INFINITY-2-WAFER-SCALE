@@ -1,0 +1,26 @@
+name: Two-tier default via landing screen
+on:
+  workflow_dispatch:
+  push:
+    paths: ['verification/diamond_via_access.py','.github/workflows/omega-via-screen.yml']
+permissions: {contents: read, actions: read}
+jobs:
+  screen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 47161908560
+          name: two-tier-track-assignments
+          path: input
+      - run: |
+          mkdir -p pdk/techlib
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/azadnaeemi/GT2N/5bc689fd70e4f2d7abf3952e17f308072bc2b0f6/techlib/gt2_tech.lef -o pdk/techlib/gt2_tech.lef
+          PYTHONPATH=. python3 verification/diamond_via_access.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: default-via-screen
+          path: via-screen.json
