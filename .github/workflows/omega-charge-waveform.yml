@@ -1,0 +1,26 @@
+name: Instance charge timing holdout
+on:
+  workflow_dispatch:
+  push:
+    paths: ['verification/charge_waveform.py', '.github/workflows/omega-charge-waveform.yml']
+permissions: {contents: read}
+jobs:
+  transient:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      image: hpretl/iic-osic-tools@sha256:bc8a36ad88a3c9a8edf24cb4fa97141aaa570e1243be50b28eb90f980498e380
+      options: --user root
+    steps:
+      - uses: actions/checkout@v6
+      - name: Run ngspice with shipped SKY130 transistor models
+        shell: bash
+        run: |
+          set -eo pipefail
+          source /etc/profile.d/iic-osic-tools-setup.sh
+          PYTHONPATH=. python3 verification/charge_waveform.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: charge-waveform-holdout
+          path: runs/charge-waveform
