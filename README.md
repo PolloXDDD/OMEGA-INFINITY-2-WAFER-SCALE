@@ -126,3 +126,7 @@ Root-level official [TT IHP template](https://github.com/TinyTapeout/ttihp-veril
 ## Integrated routing and power research baseline
 
 [Stage 10 + Stage 11 integration](docs/INTEGRATED_WAFER.md). Conditional research OASIS only.
+
+## Seam geometry reconciliation
+
+[Compare actual field strips with phase-matched templates](docs/SEAM_GEOMETRY.md), independently of logical edge counting. No fabrication release.
