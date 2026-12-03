@@ -2,6 +2,7 @@
 from collections import defaultdict
 import heapq
 import json
+import math
 from pathlib import Path
 import re
 
@@ -75,6 +76,24 @@ def main():
     for tiers in (2,4):
         print(json.dumps(min((r for r in results if r["tiers"]==tiers),key=lambda r:r["peak"])))
     print("Channel candidates",len(results))
+    # Change the layer stack for this experiment. Skip the previously rejected
+    # single-tier/reference-stack target; search additional 24 nm signal layers.
+    extras=[]
+    for tiers,w,h in ((1,100,100),(2,50,100),(4,50,50)):
+        depths=set(range(min(2,tiers)))
+        cap=[track_budget(20.7/h,"HORIZONTAL",lef),track_budget(20.7/w,"VERTICAL",lef)]
+        gain=[round(20700/h)//24,round(20700/w)//24]
+        for kind in ("snake","morton","hilbert","bisect"):
+            for rule in ("HV","VH","alternate"):
+                demands=list(map(max,zip(*(local_demand(w,h,kind,rule,p) for p in depths))))
+                extra=[max(0,math.ceil((d-c)/g)) for d,c,g in zip(demands,cap,gain)]
+                extras.append(dict(tiers=tiers,tile=[w,h],curve=kind,rule=rule,demand=demands,
+                    base_guaranteed_tracks=cap,extra_signal_layers_HV=extra,
+                    added_layer_pitch_nm=24,increment_per_layer=gain))
+        best=min((c for c in extras if c["tiers"]==tiers),
+                 key=lambda c:(sum(c["extra_signal_layers_HV"]),sum(c["demand"])))
+        print("Enhanced stack",json.dumps(best))
+    Path("runs/enhanced-stack.json").write_text(json.dumps(extras,indent=2))
     Path("runs/channel-report.json").write_text(json.dumps(results,indent=2))
 
 
