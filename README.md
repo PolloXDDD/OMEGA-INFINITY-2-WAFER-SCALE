@@ -150,3 +150,7 @@ Root-level official [TT IHP template](https://github.com/TinyTapeout/ttihp-veril
 ## Stage-15 capacity and resistance update
 
 [Physical seam capacity diagnostic and refreshed nominal resistance](docs/STAGE15_CAPACITY.md). Not a complete router or signoff.
+
+## Stage 17 horizontal M10 access
+
+[Displaced terminal via stacks on stage 15](docs/GT2N_STAGE17.md). Independent research candidate.
