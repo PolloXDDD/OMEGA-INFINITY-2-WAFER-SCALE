@@ -138,3 +138,7 @@ Root-level official [TT IHP template](https://github.com/TinyTapeout/ttihp-veril
 ## Electrical closure feasibility
 
 [Weighted nominal resistance ledger and common-A functional audit](docs/ELECTRICAL_CLOSURE.md). Not extracted impedance or manufacturing signoff.
+
+## DC matching options
+
+[Nominal bounded wire-width optimization](docs/DC_MATCHING_OPTIONS.md). No physical changes or signoff.
