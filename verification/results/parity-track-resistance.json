@@ -1,0 +1,49 @@
+{
+  "run_id": 47161908581,
+  "results": [
+    {
+      "target_ohm": null,
+      "unplaced": 0,
+      "modeled_edges": 149982,
+      "excluded_MIV_edges": 9,
+      "std_ohm": 4559.822733164682,
+      "mean_ohm": 3335.3935115185577,
+      "min_ohm": 200.54250000000002,
+      "max_ohm": 13347.5895,
+      "ideal_via_count": 1156972
+    },
+    {
+      "target_ohm": 500,
+      "unplaced": 0,
+      "modeled_edges": 149982,
+      "excluded_MIV_edges": 9,
+      "std_ohm": 4429.344966738536,
+      "mean_ohm": 3097.9126594383806,
+      "min_ohm": 420.5025,
+      "max_ohm": 13347.5895,
+      "ideal_via_count": 1267468
+    },
+    {
+      "target_ohm": 1000,
+      "unplaced": 0,
+      "modeled_edges": 149982,
+      "excluded_MIV_edges": 9,
+      "std_ohm": 4306.793873226164,
+      "mean_ohm": 3151.849597964362,
+      "min_ohm": 420.5025,
+      "max_ohm": 13347.5895,
+      "ideal_via_count": 1891924
+    },
+    {
+      "target_ohm": 2000,
+      "unplaced": 0,
+      "modeled_edges": 149982,
+      "excluded_MIV_edges": 9,
+      "std_ohm": 4306.455798071666,
+      "mean_ohm": 3152.4083530149683,
+      "min_ohm": 420.5025,
+      "max_ohm": 13347.5895,
+      "ideal_via_count": 1898244
+    }
+  ]
+}

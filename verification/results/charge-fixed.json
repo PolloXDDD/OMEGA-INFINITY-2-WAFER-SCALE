@@ -1,0 +1,302 @@
+{
+  "measurement_run": 47158471485,
+  "analysis_run": 47160718299,
+  "threshold_V": 0.0013164999999999982,
+  "nominal_gap_V": 0.0026329999999999965,
+  "held_out": 20,
+  "held_out_errors": 9,
+  "raw_fixed_errors": 12,
+  "max_sat_V": 0.006187999999999971,
+  "min_unsat_V": 0.0006770000000000387,
+  "max_refinement_error_V": 0.0000010000000000287557,
+  "cases": [
+    {
+      "corner": "tt",
+      "skew": 0,
+      "signs": [
+        0,
+        0
+      ],
+      "v": 0,
+      "truth": true,
+      "fixed_pass": true,
+      "calibrated_pass": true
+    },
+    {
+      "corner": "tt",
+      "skew": 0,
+      "signs": [
+        0,
+        1
+      ],
+      "v": 0.0026329999999999965,
+      "truth": false,
+      "fixed_pass": false,
+      "calibrated_pass": true
+    },
+    {
+      "corner": "tt",
+      "skew": 0,
+      "signs": [
+        1,
+        0
+      ],
+      "v": 0.0026329999999999965,
+      "truth": false,
+      "fixed_pass": false,
+      "calibrated_pass": true
+    },
+    {
+      "corner": "tt",
+      "skew": 0,
+      "signs": [
+        1,
+        1
+      ],
+      "v": 0,
+      "truth": true,
+      "fixed_pass": true,
+      "calibrated_pass": true
+    },
+    {
+      "corner": "tt",
+      "skew": 0.05,
+      "signs": [
+        0,
+        0
+      ],
+      "v": 0.006078000000000028,
+      "truth": true,
+      "fixed_pass": false,
+      "calibrated_pass": false
+    },
+    {
+      "corner": "tt",
+      "skew": 0.05,
+      "signs": [
+        0,
+        1
+      ],
+      "v": 0.003454999999999986,
+      "truth": false,
+      "fixed_pass": false,
+      "calibrated_pass": true
+    },
+    {
+      "corner": "tt",
+      "skew": 0.05,
+      "signs": [
+        1,
+        0
+      ],
+      "v": 0.008699000000000012,
+      "truth": false,
+      "fixed_pass": true,
+      "calibrated_pass": true
+    },
+    {
+      "corner": "tt",
+      "skew": 0.05,
+      "signs": [
+        1,
+        1
+      ],
+      "v": 0.006075000000000053,
+      "truth": true,
+      "fixed_pass": false,
+      "calibrated_pass": false
+    },
+    {
+      "corner": "ss",
+      "skew": 0,
+      "signs": [
+        0,
+        0
+      ],
+      "v": 0,
+      "truth": true,
+      "fixed_pass": true,
+      "calibrated_pass": true
+    },
+    {
+      "corner": "ss",
+      "skew": 0,
+      "signs": [
+        0,
+        1
+      ],
+      "v": 0.0008519999999999639,
+      "truth": false,
+      "fixed_pass": false,
+      "calibrated_pass": false
+    },
+    {
+      "corner": "ss",
+      "skew": 0,
+      "signs": [
+        1,
+        0
+      ],
+      "v": 0.0008519999999999639,
+      "truth": false,
+      "fixed_pass": false,
+      "calibrated_pass": false
+    },
+    {
+      "corner": "ss",
+      "skew": 0,
+      "signs": [
+        1,
+        1
+      ],
+      "v": 0,
+      "truth": true,
+      "fixed_pass": true,
+      "calibrated_pass": true
+    },
+    {
+      "corner": "ss",
+      "skew": 0.05,
+      "signs": [
+        0,
+        0
+      ],
+      "v": 0.006187999999999971,
+      "truth": true,
+      "fixed_pass": false,
+      "calibrated_pass": false
+    },
+    {
+      "corner": "ss",
+      "skew": 0.05,
+      "signs": [
+        0,
+        1
+      ],
+      "v": 0.005337999999999954,
+      "truth": false,
+      "fixed_pass": true,
+      "calibrated_pass": true
+    },
+    {
+      "corner": "ss",
+      "skew": 0.05,
+      "signs": [
+        1,
+        0
+      ],
+      "v": 0.007029000000000063,
+      "truth": false,
+      "fixed_pass": true,
+      "calibrated_pass": true
+    },
+    {
+      "corner": "ss",
+      "skew": 0.05,
+      "signs": [
+        1,
+        1
+      ],
+      "v": 0.006179000000000046,
+      "truth": true,
+      "fixed_pass": false,
+      "calibrated_pass": false
+    },
+    {
+      "corner": "ff",
+      "skew": 0,
+      "signs": [
+        0,
+        0
+      ],
+      "v": 0,
+      "truth": true,
+      "fixed_pass": true,
+      "calibrated_pass": true
+    },
+    {
+      "corner": "ff",
+      "skew": 0,
+      "signs": [
+        0,
+        1
+      ],
+      "v": 0.005289999999999906,
+      "truth": false,
+      "fixed_pass": true,
+      "calibrated_pass": true
+    },
+    {
+      "corner": "ff",
+      "skew": 0,
+      "signs": [
+        1,
+        0
+      ],
+      "v": 0.005289999999999906,
+      "truth": false,
+      "fixed_pass": true,
+      "calibrated_pass": true
+    },
+    {
+      "corner": "ff",
+      "skew": 0,
+      "signs": [
+        1,
+        1
+      ],
+      "v": 0,
+      "truth": true,
+      "fixed_pass": true,
+      "calibrated_pass": true
+    },
+    {
+      "corner": "ff",
+      "skew": 0.05,
+      "signs": [
+        0,
+        0
+      ],
+      "v": 0.005944999999999978,
+      "truth": true,
+      "fixed_pass": false,
+      "calibrated_pass": false
+    },
+    {
+      "corner": "ff",
+      "skew": 0.05,
+      "signs": [
+        0,
+        1
+      ],
+      "v": 0.0006770000000000387,
+      "truth": false,
+      "fixed_pass": false,
+      "calibrated_pass": false
+    },
+    {
+      "corner": "ff",
+      "skew": 0.05,
+      "signs": [
+        1,
+        0
+      ],
+      "v": 0.011212,
+      "truth": false,
+      "fixed_pass": true,
+      "calibrated_pass": true
+    },
+    {
+      "corner": "ff",
+      "skew": 0.05,
+      "signs": [
+        1,
+        1
+      ],
+      "v": 0.005944999999999978,
+      "truth": true,
+      "fixed_pass": false,
+      "calibrated_pass": false
+    }
+  ]
+}

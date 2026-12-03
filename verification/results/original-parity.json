@@ -1,0 +1,53 @@
+{
+  "run_id": 47161765176,
+  "results": [
+    {
+      "parity_mask": 0,
+      "edge_count": 1999800000000,
+      "peak_cut_HV": [
+        26999900,
+        25010000
+      ],
+      "intertier_edges": 100000000,
+      "planar_bends": 499950000000,
+      "mean_planar_um": 10.658429792979298,
+      "planar_sigma_um": 10.251726149039486
+    },
+    {
+      "parity_mask": 1,
+      "edge_count": 1999800000000,
+      "peak_cut_HV": [
+        28999900,
+        25010000
+      ],
+      "intertier_edges": 100000000,
+      "planar_bends": 499950000000,
+      "mean_planar_um": 10.757799729972998,
+      "planar_sigma_um": 10.153396834174421
+    },
+    {
+      "parity_mask": 2,
+      "edge_count": 1999800000000,
+      "peak_cut_HV": [
+        27000000,
+        25010000
+      ],
+      "intertier_edges": 100000000,
+      "planar_bends": 0,
+      "mean_planar_um": 10.654299729972998,
+      "planar_sigma_um": 10.051005898233647
+    },
+    {
+      "parity_mask": 3,
+      "edge_count": 1999800000000,
+      "peak_cut_HV": [
+        27000000,
+        25010000
+      ],
+      "intertier_edges": 100000000,
+      "planar_bends": 0,
+      "mean_planar_um": 10.654299729972998,
+      "planar_sigma_um": 10.048874094460908
+    }
+  ]
+}
