@@ -1,0 +1,7 @@
+# Two-clause Circuit-SAT discriminator
+
+Fix one circuit template and two independent sign pins p,q. The question is whether there exists x such that (x XOR p) AND (x XOR q) is true. Ordinary enumeration over x gives SAT for sign codes 00 and 11, UNSAT for 01 and 10. This is an actual decision problem even though each circuit has only one free variable.
+
+Run `python verification/original_sat_discriminator.py`. The test exhausts the closure of the two primary sign tables under NOT(A), NAND(A,B) and NOR(A,B), with A chosen independently at every gate but fixed across the four instances. Exactly six functions occur: constants, the two signs, and their negations. No single Y pin can encode the decision. This includes predetermined A waveforms sampled in a discrete gate-delay model with assignment-independent initialization, one B predecessor per gate per step, fixed delays and fixed readout time: unrolling time gives the same unary closure. Time unrolling is a proof technique only. The physical target uses no multiplexing.
+
+This counterexample applies to the stated two-pin encoding with no external decoder combining outputs. It does not exclude programming different wires for each instance, instance-dependent analog A, capacitive feedback, state-dependent timing or other encodings. An alternative mechanism must specify how those four instance codes are loaded, which voltages or currents are read, at what time, and which physical effect combines both independent signs. This discriminator can then be reused against the extracted circuit.

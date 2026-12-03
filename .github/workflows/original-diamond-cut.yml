@@ -5,6 +5,7 @@ on:
       - 'original_cut_audit.py'
       - 'omega_architecture.py'
       - 'diamond_slab.py'
+      - 'verification/original_sat_discriminator.py'
       - '.github/workflows/original-diamond-cut.yml'
   workflow_dispatch:
 permissions:
@@ -15,6 +16,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
+      - name: Check SAT and UNSAT sign instances against unary closure
+        run: python3 verification/original_sat_discriminator.py
       - name: Check original placement and pinned frontside stack
         run: |
           set -euo pipefail
