@@ -73,7 +73,7 @@ jobs:
           set -eo pipefail
           out="$PWD/runs/verification"
           scripts="$PDKPATH/libs.tech/klayout/tech/scripts"
-          klayout -n sg13g2 -zz -r "$scripts/sealring.py" -rd width=220 -rd length=300 -rd offset_x=-60 -rd offset_y=-90 -rd input="$out/OMEGA2_REFERENCE_NOT_SIGNOFF.gds" -rd output="$out/with-seal.gds" 2>&1 | tee "$out/sealring.log"
+          klayout -n sg13g2 -zz -r "$scripts/sealring.py" -rd width=1000 -rd length=1000 -rd offset_x=-410 -rd offset_y=-480 -rd input="$out/OMEGA2_REFERENCE_NOT_SIGNOFF.gds" -rd output="$out/with-seal.gds" 2>&1 | tee "$out/sealring.log"
           test -s "$out/with-seal.gds"
           klayout -n sg13g2 -zz -r "$scripts/filler.py" -rd output_file="$out/filled.gds" "$out/with-seal.gds" 2>&1 | tee "$out/fill.log"
           test -s "$out/filled.gds"
